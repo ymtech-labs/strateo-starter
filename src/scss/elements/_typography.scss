@@ -1,0 +1,78 @@
+// =============================================================================
+// ELEMENTS / TYPOGRAPHY
+// Default look of text elements, driven by the typography tokens.
+// =============================================================================
+
+@use "../tools" as *;
+
+:where(body) {
+  font-family: token(font-family, base);
+  font-size: token(font-size, base);
+  font-weight: token(font-weight, regular);
+  line-height: token(line-height, base);
+  color: color(text);
+
+  background-color: color(background);
+
+  -webkit-font-smoothing: antialiased;
+}
+
+:where(h1, h2, h3, h4, h5, h6) {
+  font-family: token(font-family, heading);
+  font-weight: token(font-weight, bold);
+  line-height: token(line-height, tight);
+  text-wrap: balance;
+}
+
+$-heading-sizes: (
+  "h1": "4xl",
+  "h2": "3xl",
+  "h3": "2xl",
+  "h4": "xl",
+  "h5": "lg",
+  "h6": "base",
+);
+
+@each $heading, $size in $-heading-sizes {
+  :where(#{$heading}) {
+    font-size: token(font-size, $size);
+  }
+}
+
+:where(p, li, dd, figcaption, blockquote) {
+  text-wrap: pretty;
+  overflow-wrap: break-word;
+}
+
+:where(small) {
+  font-size: token(font-size, sm);
+}
+
+:where(strong, b) {
+  font-weight: token(font-weight, bold);
+}
+
+:where(code, kbd, samp, pre) {
+  font-family: token(font-family, mono);
+
+  // Relative to the surrounding text, not a step of the type scale.
+  // stylelint-disable-next-line scale-unlimited/declaration-strict-value
+  font-size: 0.9em;
+}
+
+:where(pre) {
+  overflow-x: auto;
+  padding: spacing(4);
+  border-radius: token(radius, md);
+  background-color: color(surface);
+}
+
+:where(hr) {
+  border: 0;
+  border-block-start: 1px solid color(border);
+}
+
+:where(::selection) {
+  color: color(primary-contrast);
+  background-color: color(primary);
+}

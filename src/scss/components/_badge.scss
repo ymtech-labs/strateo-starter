@@ -1,0 +1,63 @@
+// =============================================================================
+// COMPONENTS / BADGE
+//
+//   <span class="badge">Nouveau</span>
+//   <span class="badge badge--success">Publié</span>
+//   <span class="badge badge--danger badge--solid">3</span>
+// =============================================================================
+
+@use "sass:list";
+@use "../settings" as s;
+@use "../tools" as *;
+
+// Each tone maps to a color role of the settings, and optionally to the role
+// used for the text of the solid variant (default: `background`). Warning is
+// light in both themes, so its solid text stays dark.
+// The tinted text mixes 60% of the tone with the text color: enough to keep a
+// 4.5:1 contrast on the tinted background for every default tone.
+$-tones: (
+  "neutral": "text-muted",
+  "success": "success",
+  "warning": (
+    "warning",
+    "warning-contrast",
+  ),
+  "danger": "danger",
+  "info": "info",
+);
+
+.#{s.$prefix}badge {
+  --badge-color: #{color(primary)};
+  --badge-contrast: #{color(background)};
+
+  display: inline-flex;
+  gap: spacing(1);
+  align-items: center;
+
+  // Half a spacing step: badges sit inline with text.
+  padding: calc(#{spacing(1)} / 2) spacing(2);
+  border-radius: token(radius, pill);
+
+  font-size: token(font-size, xs);
+  font-weight: token(font-weight, semibold);
+  line-height: 1.5;
+  color: color-mix(in oklch, var(--badge-color) 60%, #{color(text)});
+  white-space: nowrap;
+
+  background-color: color-mix(in oklch, var(--badge-color) 15%, transparent);
+
+  @each $tone, $roles in $-tones {
+    &--#{$tone} {
+      --badge-color: #{color(list.nth($roles, 1))};
+
+      @if list.length($roles) > 1 {
+        --badge-contrast: #{color(list.nth($roles, 2))};
+      }
+    }
+  }
+
+  &--solid {
+    color: var(--badge-contrast);
+    background-color: var(--badge-color);
+  }
+}

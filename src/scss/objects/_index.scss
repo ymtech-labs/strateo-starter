@@ -1,0 +1,15 @@
+// =============================================================================
+// OBJECTS
+// Loads the whole objects layer inside its cascade layer:
+//   @use "strateo/objects";
+// Each @use is emitted once per compilation, however many files load it.
+// =============================================================================
+
+@use "sass:meta";
+@use "../layers";
+
+@layer objects {
+  @include meta.load-css("container");
+  @include meta.load-css("stack");
+  @include meta.load-css("grid");
+}

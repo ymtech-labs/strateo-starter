@@ -1,0 +1,15 @@
+// =============================================================================
+// GENERIC
+// Loads the whole generic layer inside its cascade layer:
+//   @use "strateo/generic";
+// Each @use is emitted once per compilation, however many files load it.
+// =============================================================================
+
+@use "sass:meta";
+@use "../layers";
+
+@layer generic {
+  @include meta.load-css("box-sizing");
+  @include meta.load-css("reset");
+  @include meta.load-css("custom-properties");
+}

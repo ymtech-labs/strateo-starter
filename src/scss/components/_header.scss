@@ -1,0 +1,51 @@
+// =============================================================================
+// COMPONENTS / HEADER
+//
+//   <header class="header">
+//     <div class="header__inner o-container">
+//       <a class="header__brand" href="/">Brand</a>
+//       <nav class="navigation" aria-label="Principale">…</nav>
+//       <div class="header__actions">…</div>
+//     </div>
+//   </header>
+// =============================================================================
+
+@use "../settings" as s;
+@use "../tools" as *;
+
+.#{s.$prefix}header {
+  position: sticky;
+  z-index: z(header);
+  inset-block-start: 0;
+
+  border-block-end: 1px solid color(border);
+
+  background-color: color-mix(in oklch, #{color(background)} 88%, transparent);
+  backdrop-filter: blur(8px);
+
+  &__inner {
+    display: flex;
+    gap: spacing(4);
+    align-items: center;
+    justify-content: space-between;
+
+    min-block-size: 4rem;
+  }
+
+  &__brand {
+    font-size: token(font-size, lg);
+    font-weight: token(font-weight, bold);
+    color: color(text);
+    text-decoration: none;
+  }
+
+  &__actions {
+    display: flex;
+    gap: spacing(2);
+    align-items: center;
+  }
+
+  &--static {
+    position: static;
+  }
+}

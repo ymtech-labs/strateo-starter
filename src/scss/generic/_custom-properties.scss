@@ -1,0 +1,73 @@
+// =============================================================================
+// GENERIC / CUSTOM PROPERTIES
+// Emits every design token as a CSS custom property on :root, from the
+// `$token-groups` registry. Components read tokens through `var()` (or the
+// `token()` / `color()` / `spacing()` helpers), so a project can re-theme at
+// runtime without recompiling.
+//
+// Dark theme: colors use `light-dark()`, resolved against `color-scheme`.
+//   - default:                follows the OS (`prefers-color-scheme`)
+//   - [data-theme="light"]:   forces light on that subtree
+//   - [data-theme="dark"]:    forces dark on that subtree
+// =============================================================================
+
+@use "sass:list";
+@use "sass:map";
+@use "sass:meta";
+@use "../settings" as s;
+@use "../tools" as t;
+
+/// Formats a token value for output. Font sizes are (min, max) pairs turned
+/// into a fluid `clamp()`; colors get their dark counterpart when enabled.
+@function -token-value($group, $name, $value) {
+  @if $group == "font-size" {
+    @return t.fluid(list.nth($value, 1), list.nth($value, 2));
+  }
+
+  @if $group == "color" and s.$enable-dark-theme and map.has-key(s.$colors-dark, $name) {
+    $dark: map.get(s.$colors-dark, $name);
+
+    @if $dark != $value {
+      @return light-dark(#{$value}, #{$dark});
+    }
+  }
+
+  // `inspect` keeps the quotes of font names such as "Segoe UI".
+  @if $group == "font-family" {
+    @return meta.inspect($value);
+  }
+
+  @return $value;
+}
+
+:root {
+  @if s.$enable-dark-theme {
+    color-scheme: light dark;
+  } @else {
+    color-scheme: light;
+  }
+
+  @each $group, $tokens in t.$token-groups {
+    @each $name, $value in $tokens {
+      --#{s.$prefix}#{$group}-#{$name}: #{-token-value($group, $name, $value)};
+    }
+  }
+}
+
+// `color` is inherited as an already resolved value, so a themed subtree has
+// to set its own text and background colors again.
+@if s.$enable-dark-theme {
+  [data-theme="light"],
+  [data-theme="dark"] {
+    color: t.color(text);
+    background-color: t.color(background);
+  }
+
+  [data-theme="light"] {
+    color-scheme: light;
+  }
+
+  [data-theme="dark"] {
+    color-scheme: dark;
+  }
+}

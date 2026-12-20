@@ -1,0 +1,64 @@
+// =============================================================================
+// GENERIC / RESET
+// Minimal modern reset. It removes inconsistencies and default spacing, but
+// does not style anything: visual defaults live in the elements layer.
+// `:where()` keeps every selector at zero specificity.
+// =============================================================================
+
+:where(html) {
+  interpolate-size: allow-keywords;
+  text-size-adjust: none;
+}
+
+// Spacing between blocks is handled by layout objects (o-stack) and
+// components, never by browser default margins.
+:where(body, h1, h2, h3, h4, h5, h6, p, figure, blockquote, dl, dd, pre, hr) {
+  margin: 0;
+}
+
+:where(body) {
+  min-block-size: 100svh;
+}
+
+// Lists that carry `role="list"` are used as layout: no bullets, no indent.
+// The role also restores list semantics that Safari drops with `list-style: none`.
+:where(ul, ol)[role="list"] {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+:where(button, input, select, textarea) {
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+}
+
+:where(button, [role="button"], label[for], select, summary) {
+  cursor: pointer;
+}
+
+:where([hidden]:not([hidden="until-found"])) {
+  display: none !important;
+}
+
+:where(:target) {
+  scroll-margin-block: 5ex;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :where(html:focus-within) {
+    scroll-behavior: smooth;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

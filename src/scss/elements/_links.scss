@@ -1,0 +1,24 @@
+// =============================================================================
+// ELEMENTS / LINKS
+// =============================================================================
+
+@use "../tools" as *;
+
+:where(a) {
+  color: color(primary);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  transition: text-decoration-thickness token(duration, fast) token(ease, standard);
+
+  &:hover {
+    text-decoration-thickness: 2px;
+  }
+
+  @include focus-ring;
+}
+
+// Links without a class (typically in rich text) inherit the text color
+// when placed inside a heading.
+:where(h1, h2, h3, h4, h5, h6) :where(a:not([class])) {
+  color: inherit;
+}

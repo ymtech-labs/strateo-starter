@@ -1,0 +1,114 @@
+// =============================================================================
+// COMPONENTS / NAVIGATION
+// Horizontal from `md`. Below, the list opens as a panel through the native
+// Popover API: no JavaScript, light dismiss and Escape key included.
+//
+//   <nav class="navigation" aria-label="Principale">
+//     <button class="navigation__toggle" type="button" popovertarget="main-nav">Menu</button>
+//     <ul class="navigation__list" id="main-nav" popover role="list">
+//       <li><a class="navigation__link" href="/" aria-current="page">Accueil</a></li>
+//       <li><a class="navigation__link" href="/docs">Docs</a></li>
+//     </ul>
+//   </nav>
+//
+// Without `popover` and the toggle, the list is always visible (footer,
+// sidebar). Add `navigation--vertical` for a stacked list.
+// =============================================================================
+
+@use "../settings" as s;
+@use "../tools" as *;
+
+.#{s.$prefix}navigation {
+  &__toggle {
+    cursor: pointer;
+
+    padding: spacing(2) spacing(3);
+    border: 1px solid color(border);
+    border-radius: token(radius, md);
+
+    font-weight: token(font-weight, medium);
+
+    background-color: transparent;
+
+    @include focus-ring;
+
+    @include media-up(md) {
+      display: none;
+    }
+  }
+
+  &__list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: spacing(1);
+
+    margin: 0;
+    padding: 0;
+
+    list-style: none;
+  }
+
+  // Mobile panel. Any author `display` overrides the UA `display: none` of a
+  // closed popover, so the closed state is restated here; from `md` the list
+  // is always shown inline.
+  &__list[popover] {
+    inset: 4.5rem spacing(4) auto;
+
+    display: none;
+    flex-direction: column;
+
+    inline-size: auto;
+    margin: 0;
+    padding: spacing(2);
+    border: 1px solid color(border);
+    border-radius: token(radius, lg);
+
+    color: color(text);
+
+    background-color: color(background);
+    box-shadow: token(shadow, lg);
+
+    &:popover-open {
+      display: flex;
+    }
+
+    @include media-up(md) {
+      position: static;
+
+      display: flex;
+      flex-direction: row;
+
+      padding: 0;
+      border: 0;
+
+      background-color: transparent;
+      box-shadow: none;
+    }
+  }
+
+  &__link {
+    display: block;
+
+    padding: spacing(2) spacing(3);
+    border-radius: token(radius, md);
+
+    font-weight: token(font-weight, medium);
+    color: color(text);
+    text-decoration: none;
+
+    transition: background-color token(duration, fast) token(ease, standard);
+
+    &:hover {
+      background-color: color(surface);
+    }
+
+    &[aria-current="page"] {
+      font-weight: token(font-weight, semibold);
+      color: color(primary);
+    }
+  }
+
+  &--vertical &__list {
+    flex-direction: column;
+  }
+}

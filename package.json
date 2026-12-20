@@ -1,0 +1,29 @@
+{
+  "name": "strateo-project",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Project styles started from Strateo CSS: ITCSS layers, BEM components, design tokens and Stylelint guardrails.",
+  "type": "module",
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "sass src/scss/main.scss dist/strateo.css --style=expanded --source-map && sass src/scss/main.scss dist/strateo.min.css --style=compressed --no-source-map",
+    "dev": "sass --watch src/scss/main.scss dist/strateo.css",
+    "lint": "pnpm run lint:styles && pnpm run format:check",
+    "lint:styles": "stylelint \"src/**/*.scss\"",
+    "lint:styles:fix": "stylelint \"src/**/*.scss\" --fix",
+    "format": "prettier . --write",
+    "format:check": "prettier . --check"
+  },
+  "devDependencies": {
+    "prettier": "^3.10.3",
+    "sass": "^2.1.0",
+    "stylelint": "^18.2.0",
+    "stylelint-config-clean-order": "^10.0.0",
+    "stylelint-config-standard-scss": "^18.0.0",
+    "stylelint-declaration-strict-value": "^1.13.0",
+    "stylelint-order": "^9.0.0"
+  }
+}

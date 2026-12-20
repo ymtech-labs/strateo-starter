@@ -1,0 +1,32 @@
+// =============================================================================
+// SETTINGS / BREAKPOINTS
+// Mobile-first: each value is the minimum width at which a breakpoint starts.
+// No CSS output (custom properties cannot be used inside media queries).
+// =============================================================================
+
+@use "sass:map";
+
+$-default-breakpoints: (
+  "sm": 36em,
+  "md": 48em,
+  "lg": 64em,
+  "xl": 80em,
+);
+
+// Container query breakpoints, for components whose layout depends on the
+// space they get rather than on the viewport.
+$-default-container-breakpoints: (
+  "sm": 24rem,
+  "md": 40rem,
+  "lg": 56rem,
+);
+
+/// Viewport breakpoints, used by `media-up()` / `media-down()`.
+/// @type Map
+$breakpoints: () !default;
+$breakpoints: map.merge($-default-breakpoints, $breakpoints);
+
+/// Container breakpoints, used by `container-up()`.
+/// @type Map
+$container-breakpoints: () !default;
+$container-breakpoints: map.merge($-default-container-breakpoints, $container-breakpoints);

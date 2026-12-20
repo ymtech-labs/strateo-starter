@@ -1,0 +1,111 @@
+// =============================================================================
+// COMPONENTS / BUTTON
+//
+//   <button class="button" type="button">Enregistrer</button>
+//   <a class="button button--outline button--sm" href="…">
+//     <svg class="button__icon" aria-hidden="true">…</svg> Voir
+//   </a>
+//
+// Variants only change local custom properties, so a project can create its
+// own variant in a few lines without touching the base rules.
+// =============================================================================
+
+@use "../settings" as s;
+@use "../tools" as *;
+
+.#{s.$prefix}button {
+  --button-fg: #{color(primary-contrast)};
+  --button-bg: #{color(primary)};
+  --button-bg-hover: color-mix(in oklch, var(--button-bg) 85%, #{color(text)});
+  --button-border: transparent;
+  --button-padding-block: #{spacing(2)};
+  --button-padding-inline: #{spacing(4)};
+
+  cursor: pointer;
+
+  display: inline-flex;
+  gap: spacing(2);
+  align-items: center;
+  justify-content: center;
+
+  padding: var(--button-padding-block) var(--button-padding-inline);
+  border: 1px solid var(--button-border);
+  border-radius: token(radius, md);
+
+  font-weight: token(font-weight, semibold);
+  line-height: token(line-height, tight);
+  color: var(--button-fg);
+  text-align: center;
+  text-decoration: none;
+
+  background-color: var(--button-bg);
+
+  transition:
+    background-color token(duration, fast) token(ease, standard),
+    border-color token(duration, fast) token(ease, standard),
+    color token(duration, fast) token(ease, standard);
+
+  &:hover {
+    background-color: var(--button-bg-hover);
+  }
+
+  @include focus-ring;
+
+  &:disabled,
+  &[aria-disabled="true"] {
+    pointer-events: none;
+    cursor: not-allowed;
+    opacity: 0.55;
+  }
+
+  &__icon {
+    flex-shrink: 0;
+    inline-size: 1.25em;
+    block-size: 1.25em;
+  }
+
+  // Visual variants ----------------------------------------------------------
+
+  &--secondary {
+    --button-fg: #{color(secondary-contrast)};
+    --button-bg: #{color(secondary)};
+  }
+
+  &--danger {
+    --button-fg: #{color(primary-contrast)};
+    --button-bg: #{color(danger)};
+  }
+
+  &--outline {
+    --button-fg: #{color(primary)};
+    --button-bg: transparent;
+    --button-bg-hover: color-mix(in oklch, #{color(primary)} 10%, transparent);
+    --button-border: currentcolor;
+  }
+
+  &--ghost {
+    --button-fg: #{color(primary)};
+    --button-bg: transparent;
+    --button-bg-hover: color-mix(in oklch, #{color(primary)} 10%, transparent);
+  }
+
+  // Sizes ---------------------------------------------------------------------
+
+  &--sm {
+    --button-padding-block: #{spacing(1)};
+    --button-padding-inline: #{spacing(3)};
+
+    font-size: token(font-size, sm);
+  }
+
+  &--lg {
+    --button-padding-block: #{spacing(3)};
+    --button-padding-inline: #{spacing(6)};
+
+    font-size: token(font-size, lg);
+  }
+
+  &--block {
+    inline-size: 100%;
+  }
+}

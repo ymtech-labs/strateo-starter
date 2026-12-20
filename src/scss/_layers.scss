@@ -1,0 +1,8 @@
+// =============================================================================
+// LAYERS
+// Declares the order of the native cascade layers, once, before any layer
+// receives styles. Every layer entry point loads this module, so the order
+// is always right, whatever the order in which a project loads the layers.
+// =============================================================================
+
+@layer generic, elements, objects, components, utilities;

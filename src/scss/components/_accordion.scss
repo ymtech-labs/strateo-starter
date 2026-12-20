@@ -1,0 +1,88 @@
+// =============================================================================
+// COMPONENTS / ACCORDION
+// Pure CSS, built on native <details>/<summary>: keyboard and screen reader
+// support for free. A shared `name` makes the items mutually exclusive.
+//
+//   <div class="accordion">
+//     <details class="accordion__item" name="faq" open>
+//       <summary class="accordion__summary">Question</summary>
+//       <div class="accordion__content">Réponse.</div>
+//     </details>
+//   </div>
+//
+// Opening is animated where `::details-content` is supported, and instant
+// elsewhere (progressive enhancement).
+// =============================================================================
+
+@use "../settings" as s;
+@use "../tools" as *;
+
+.#{s.$prefix}accordion {
+  overflow: hidden;
+  border: 1px solid color(border);
+  border-radius: token(radius, md);
+
+  &__item + &__item {
+    border-block-start: 1px solid color(border);
+  }
+
+  &__item::details-content {
+    overflow: hidden;
+    block-size: 0;
+    transition:
+      block-size token(duration, base) token(ease, standard),
+      content-visibility token(duration, base) allow-discrete;
+  }
+
+  &__item[open]::details-content {
+    block-size: auto;
+  }
+
+  &__summary {
+    cursor: pointer;
+
+    display: flex;
+    gap: spacing(4);
+    align-items: center;
+    justify-content: space-between;
+
+    padding: spacing(3) spacing(4);
+
+    font-weight: token(font-weight, semibold);
+    list-style: none;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+
+    // Chevron drawn with borders: no icon font, follows currentcolor.
+    &::after {
+      content: "";
+
+      rotate: 45deg;
+
+      flex-shrink: 0;
+
+      inline-size: 0.5em;
+      block-size: 0.5em;
+      border-block-end: 2px solid currentcolor;
+      border-inline-end: 2px solid currentcolor;
+
+      transition: rotate token(duration, base) token(ease, standard);
+    }
+
+    &:hover {
+      background-color: color(surface);
+    }
+
+    @include focus-ring($offset: -2px);
+  }
+
+  &__item[open] > &__summary::after {
+    rotate: 225deg;
+  }
+
+  &__content {
+    padding: 0 spacing(4) spacing(4);
+  }
+}

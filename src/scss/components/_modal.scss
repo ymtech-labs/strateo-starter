@@ -1,0 +1,121 @@
+// =============================================================================
+// COMPONENTS / MODAL
+// Script-free modal built on <dialog>, opened and closed by buttons through
+// the Invoker Commands API (`commandfor` / `command`). `show-modal` makes the
+// rest of the page inert and keeps the focus inside the dialog; Escape closes
+// it natively and `closedby="any"` adds the backdrop click.
+//
+//   <button class="button" type="button" commandfor="confirm" command="show-modal">
+//     Supprimer
+//   </button>
+//
+//   <dialog class="modal" id="confirm" closedby="any" aria-labelledby="confirm-title">
+//     <div class="modal__header">
+//       <h2 class="modal__title" id="confirm-title">Confirmer</h2>
+//       <button class="modal__close" type="button" commandfor="confirm"
+//               command="close" aria-label="Fermer">×</button>
+//     </div>
+//     <div class="modal__body">…</div>
+//     <div class="modal__footer">…</div>
+//   </dialog>
+//
+// The same block also styles a non-blocking panel opened with the Popover
+// API (`<dialog popover>` + `popovertarget`), which does not trap the focus.
+// =============================================================================
+
+@use "../settings" as s;
+@use "../tools" as *;
+
+.#{s.$prefix}modal {
+  translate: 0 1rem;
+
+  overflow: auto;
+
+  inline-size: min(100% - 2rem, 32rem);
+  max-block-size: calc(100dvh - 2rem);
+  margin: auto;
+  padding: 0;
+  border: 0;
+  border-radius: token(radius, lg);
+
+  color: color(text);
+
+  opacity: 0;
+  background-color: color(background);
+  box-shadow: token(shadow, lg);
+
+  transition:
+    opacity token(duration, base) token(ease, out),
+    translate token(duration, base) token(ease, out),
+    overlay token(duration, base) allow-discrete,
+    display token(duration, base) allow-discrete;
+
+  &::backdrop {
+    background-color: oklch(0% 0 0deg / 50%);
+  }
+
+  // `[open]`: modal dialog (`command="show-modal"` or `showModal()`).
+  &:popover-open,
+  &[open] {
+    translate: 0 0;
+    opacity: 1;
+
+    @starting-style {
+      translate: 0 1rem;
+      opacity: 0;
+    }
+  }
+
+  &__header {
+    display: flex;
+    gap: spacing(4);
+    align-items: center;
+    justify-content: space-between;
+
+    padding: spacing(5) spacing(5) 0;
+  }
+
+  &__title {
+    font-size: token(font-size, xl);
+  }
+
+  &__close {
+    cursor: pointer;
+
+    display: inline-grid;
+    flex-shrink: 0;
+    place-items: center;
+
+    inline-size: 2rem;
+    block-size: 2rem;
+    padding: 0;
+    border: 0;
+    border-radius: token(radius, md);
+
+    font-size: token(font-size, xl);
+    line-height: 1;
+    color: color(text-muted);
+
+    background-color: transparent;
+
+    &:hover {
+      color: color(text);
+      background-color: color(surface);
+    }
+
+    @include focus-ring;
+  }
+
+  &__body {
+    padding: spacing(5);
+  }
+
+  &__footer {
+    display: flex;
+    flex-wrap: wrap;
+    gap: spacing(3);
+    justify-content: flex-end;
+
+    padding: 0 spacing(5) spacing(5);
+  }
+}

@@ -1,0 +1,86 @@
+// =============================================================================
+// COMPONENTS / FORM
+// Layout and messages around the native controls styled in elements/forms.
+//
+//   <form class="form">
+//     <div class="form__field">
+//       <label class="form__label form__label--required" for="email">E-mail</label>
+//       <input id="email" type="email" aria-describedby="email-hint" required>
+//       <p class="form__hint" id="email-hint">Nous ne le partagerons pas.</p>
+//     </div>
+//     <div class="form__field">
+//       <label class="form__label" for="name">Nom</label>
+//       <input id="name" aria-invalid="true" aria-describedby="name-error">
+//       <p class="form__error" id="name-error">Ce champ est requis.</p>
+//     </div>
+//     <label class="form__check"><input type="checkbox"> J'accepte</label>
+//     <div class="form__actions"><button class="button">Envoyer</button></div>
+//   </form>
+// =============================================================================
+
+@use "../settings" as s;
+@use "../tools" as *;
+
+.#{s.$prefix}form {
+  display: flex;
+  flex-direction: column;
+  gap: spacing(5);
+
+  &__field {
+    display: flex;
+    flex-direction: column;
+    gap: spacing(1);
+  }
+
+  // Invalid fields are driven by `aria-invalid`, so screen readers and the
+  // visual state can never disagree.
+  &__field:has([aria-invalid="true"]) &__label {
+    color: color(danger);
+  }
+
+  // Fields side by side as soon as they fit at 14rem.
+  &__row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr));
+    gap: spacing(5) spacing(4);
+  }
+
+  &__label {
+    font-weight: token(font-weight, medium);
+
+    &--required::after {
+      content: " *";
+      color: color(danger);
+    }
+  }
+
+  &__hint,
+  &__error {
+    font-size: token(font-size, sm);
+  }
+
+  &__hint {
+    color: color(text-muted);
+  }
+
+  &__error {
+    color: color(danger);
+  }
+
+  &__check {
+    cursor: pointer;
+
+    display: inline-flex;
+    gap: spacing(2);
+    align-items: center;
+
+    font-weight: token(font-weight, regular);
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: spacing(3);
+    justify-content: flex-end;
+  }
+}

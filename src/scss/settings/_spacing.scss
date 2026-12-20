@@ -1,0 +1,31 @@
+// =============================================================================
+// SETTINGS / SPACING
+// Spacing scale on a 4px (0.25rem) base. Keys are multiples of the base, so
+// `spacing(4)` = 1rem. No CSS output.
+// =============================================================================
+
+@use "sass:map";
+
+$-default-spacing: (
+  0: 0,
+  1: 0.25rem,
+  2: 0.5rem,
+  3: 0.75rem,
+  4: 1rem,
+  5: 1.25rem,
+  6: 1.5rem,
+  8: 2rem,
+  10: 2.5rem,
+  12: 3rem,
+  16: 4rem,
+  20: 5rem,
+);
+
+/// @type Map
+$spacing: () !default;
+$spacing: map.merge($-default-spacing, $spacing);
+
+/// Steps of the scale that get spacing utilities (`.u-mt-4`, `.u-p-6`...).
+/// Kept short on purpose: every step adds one class per utility.
+/// @type List
+$utility-spacing-steps: (0, 2, 4, 6, 8, 12) !default;

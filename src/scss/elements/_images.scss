@@ -1,0 +1,18 @@
+// =============================================================================
+// ELEMENTS / IMAGES AND MEDIA
+// Media never overflow their container and keep their ratio.
+// =============================================================================
+
+:where(img, picture, video, canvas, svg) {
+  display: block;
+  max-inline-size: 100%;
+}
+
+:where(img, video) {
+  block-size: auto;
+}
+
+// Alt text of a broken image stays readable.
+:where(img) {
+  font-style: italic;
+}

@@ -1,0 +1,15 @@
+// =============================================================================
+// UTILITIES
+// Loads the whole utilities layer inside its cascade layer:
+//   @use "strateo/utilities";
+// Each @use is emitted once per compilation, however many files load it.
+// =============================================================================
+
+@use "sass:meta";
+@use "../layers";
+
+@layer utilities {
+  @include meta.load-css("spacing");
+  @include meta.load-css("visibility");
+  @include meta.load-css("helpers");
+}

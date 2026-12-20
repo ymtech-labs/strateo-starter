@@ -1,0 +1,14 @@
+// =============================================================================
+// SETTINGS
+// Single entry point to configure the framework:
+//
+//   @use "strateo/settings" with ($colors: (primary: #0f766e));
+//   @use "strateo/main";
+// =============================================================================
+
+@forward "config";
+@forward "colors";
+@forward "spacing";
+@forward "typography";
+@forward "breakpoints";
+@forward "tokens";

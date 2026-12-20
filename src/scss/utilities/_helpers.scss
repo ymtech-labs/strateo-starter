@@ -1,0 +1,32 @@
+// =============================================================================
+// UTILITIES / HELPERS
+// Small typographic and layout adjustments.
+// =============================================================================
+
+@use "../settings" as s;
+@use "../tools" as *;
+
+@include utilities(
+  text,
+  text-align,
+  (
+    "start": start,
+    "center": center,
+    "end": end,
+  )
+);
+
+.#{s.$prefix}u-text-muted {
+  color: color(text-muted);
+}
+
+// Single line, cut with an ellipsis.
+.#{s.$prefix}u-truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.#{s.$prefix}u-w-full {
+  inline-size: 100%;
+}

@@ -1,0 +1,61 @@
+// =============================================================================
+// SETTINGS / COLORS
+// Semantic color roles. Neutral placeholders: every project is expected to
+// override at least `primary`. No CSS output.
+//
+// Override only what you need, the maps are deep-merged with the defaults:
+//
+//   @use "settings" with (
+//     $colors: (primary: #0f766e),
+//     $colors-dark: (primary: #5eead4),
+//   );
+// =============================================================================
+
+@use "sass:map";
+
+$-default-colors: (
+  "primary": oklch(50% 0.13 255deg),
+  "primary-contrast": oklch(100% 0 0deg),
+  "secondary": oklch(45% 0.02 255deg),
+  "secondary-contrast": oklch(100% 0 0deg),
+  "background": oklch(100% 0 0deg),
+  "surface": oklch(97.5% 0.003 255deg),
+  "text": oklch(22% 0.01 255deg),
+  "text-muted": oklch(48% 0.01 255deg),
+  "border": oklch(89% 0.005 255deg),
+  "focus": oklch(60% 0.15 255deg),
+  "success": oklch(52% 0.13 150deg),
+  "warning": oklch(68% 0.15 75deg),
+  "warning-contrast": oklch(22% 0.01 255deg),
+  "danger": oklch(53% 0.19 27deg),
+  "info": oklch(55% 0.12 230deg),
+);
+
+// Dark values for the roles that differ. Missing keys reuse the light value.
+$-default-colors-dark: (
+  "primary": oklch(72% 0.12 255deg),
+  "primary-contrast": oklch(18% 0.01 255deg),
+  "secondary": oklch(75% 0.02 255deg),
+  "secondary-contrast": oklch(18% 0.01 255deg),
+  "background": oklch(16% 0.005 255deg),
+  "surface": oklch(21% 0.008 255deg),
+  "text": oklch(94% 0.005 255deg),
+  "text-muted": oklch(72% 0.01 255deg),
+  "border": oklch(32% 0.01 255deg),
+  "focus": oklch(75% 0.12 255deg),
+  "success": oklch(72% 0.14 150deg),
+  "warning": oklch(80% 0.14 75deg),
+  "warning-contrast": oklch(18% 0.01 255deg),
+  "danger": oklch(70% 0.16 27deg),
+  "info": oklch(74% 0.11 230deg),
+);
+
+/// Light (default) color roles.
+/// @type Map
+$colors: () !default;
+$colors: map.deep-merge($-default-colors, $colors);
+
+/// Dark color roles, used only when `$enable-dark-theme` is true.
+/// @type Map
+$colors-dark: () !default;
+$colors-dark: map.deep-merge($-default-colors-dark, $colors-dark);

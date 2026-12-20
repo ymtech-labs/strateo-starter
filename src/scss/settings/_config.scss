@@ -1,0 +1,42 @@
+// =============================================================================
+// SETTINGS / CONFIG
+// Global switches of the framework. No CSS output.
+// =============================================================================
+
+@use "sass:meta";
+@use "sass:string";
+
+/// Root font size used by `rem()` to convert pixels. Must match the browser
+/// default (16px) unless the project changes `html { font-size }`.
+/// @type Number
+$root-font-size: 16px !default;
+
+/// Viewport range in which `fluid()` interpolates between its min and max values.
+/// @type Number
+$fluid-min-viewport: 320px !default;
+
+/// @type Number
+$fluid-max-viewport: 1280px !default;
+
+/// Emit dark values with `light-dark()` and honour `prefers-color-scheme`.
+/// Set to `false` for a light-only project.
+/// @type Bool
+$enable-dark-theme: true !default;
+
+/// Optional namespace added in front of every class of the framework
+/// (objects, components, utilities) and every token custom property.
+/// Empty by default. Use it when Strateo shares a page with other CSS
+/// (existing project, CMS theme, micro-frontends) to avoid name collisions.
+/// Must be empty or end with a hyphen, e.g. `"st-"`.
+///   ""    → .card, .o-grid, .u-mt-4, var(--color-primary)
+///   "st-" → .st-card, .st-o-grid, .st-u-mt-4, var(--st-color-primary)
+/// @type String
+$prefix: "" !default;
+
+@if meta.type-of($prefix) != "string" {
+  @error "$prefix must be a string, got `#{meta.inspect($prefix)}`.";
+}
+
+@if $prefix != "" and string.slice($prefix, -1) != "-" {
+  @error "$prefix must end with a hyphen, e.g. \"st-\", got \"#{$prefix}\".";
+}

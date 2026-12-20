@@ -1,0 +1,87 @@
+// =============================================================================
+// SETTINGS / TOKENS
+// Remaining design tokens: radii, shadows, container widths, motion, z-index.
+// Colors, spacing, typography and breakpoints have their own module.
+// No CSS output.
+// =============================================================================
+
+@use "sass:map";
+
+$-default-radii: (
+  "none": 0,
+  "sm": 0.25rem,
+  "md": 0.5rem,
+  "lg": 1rem,
+  "pill": 999px,
+  "circle": 50%,
+);
+
+$-default-shadows: (
+  "sm": (
+    0 1px 2px oklch(0% 0 0deg / 8%),
+  ),
+  "md": (
+    0 2px 4px oklch(0% 0 0deg / 6%),
+    0 4px 12px oklch(0% 0 0deg / 8%),
+  ),
+  "lg": (
+    0 4px 8px oklch(0% 0 0deg / 6%),
+    0 12px 32px oklch(0% 0 0deg / 12%),
+  ),
+);
+
+$-default-containers: (
+  "sm": 40rem,
+  "md": 48rem,
+  "lg": 64rem,
+  "xl": 80rem,
+);
+
+$-default-durations: (
+  "fast": 120ms,
+  "base": 200ms,
+  "slow": 320ms,
+);
+
+$-default-easings: (
+  "standard": cubic-bezier(0.2, 0, 0, 1),
+  "out": cubic-bezier(0, 0, 0.2, 1),
+  "in": cubic-bezier(0.4, 0, 1, 1),
+);
+
+// Named layers instead of arbitrary numbers: `z(modal)`.
+$-default-z-indexes: (
+  "below": -1,
+  "base": 0,
+  "dropdown": 100,
+  "sticky": 200,
+  "header": 300,
+  "overlay": 400,
+  "modal": 500,
+  "toast": 600,
+  "tooltip": 700,
+);
+
+/// @type Map
+$radii: () !default;
+$radii: map.merge($-default-radii, $radii);
+
+/// @type Map
+$shadows: () !default;
+$shadows: map.merge($-default-shadows, $shadows);
+
+/// @type Map
+$containers: () !default;
+$containers: map.merge($-default-containers, $containers);
+
+/// @type Map
+$durations: () !default;
+$durations: map.merge($-default-durations, $durations);
+
+/// @type Map
+$easings: () !default;
+$easings: map.merge($-default-easings, $easings);
+
+/// @type Map
+$z-indexes: () !default;
+$z-indexes: map.merge($-default-z-indexes, $z-indexes);

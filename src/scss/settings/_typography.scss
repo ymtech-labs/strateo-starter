@@ -1,0 +1,102 @@
+// =============================================================================
+// SETTINGS / TYPOGRAPHY
+// Font stacks, weights, line heights and the type scale. No CSS output.
+// =============================================================================
+
+@use "sass:map";
+
+$-default-font-families: (
+  "base": (
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    roboto,
+    "Helvetica Neue",
+    arial,
+    sans-serif,
+  ),
+  "heading": (
+    system-ui,
+    -apple-system,
+    "Segoe UI",
+    roboto,
+    "Helvetica Neue",
+    arial,
+    sans-serif,
+  ),
+  "mono": (
+    ui-monospace,
+    sfmono-regular,
+    menlo,
+    consolas,
+    "Liberation Mono",
+    monospace,
+  ),
+);
+
+$-default-font-weights: (
+  "regular": 400,
+  "medium": 500,
+  "semibold": 600,
+  "bold": 700,
+);
+
+$-default-line-heights: (
+  "tight": 1.2,
+  "snug": 1.35,
+  "base": 1.6,
+);
+
+// Each step is a (min, max) pair in px. Equal values give a static size,
+// different values give a fluid size between `$fluid-min-viewport` and
+// `$fluid-max-viewport` (see settings/config).
+$-default-font-sizes: (
+  "xs": (
+    12px,
+    12px,
+  ),
+  "sm": (
+    14px,
+    14px,
+  ),
+  "base": (
+    16px,
+    17px,
+  ),
+  "lg": (
+    18px,
+    20px,
+  ),
+  "xl": (
+    20px,
+    24px,
+  ),
+  "2xl": (
+    24px,
+    32px,
+  ),
+  "3xl": (
+    30px,
+    44px,
+  ),
+  "4xl": (
+    36px,
+    60px,
+  ),
+);
+
+/// @type Map
+$font-families: () !default;
+$font-families: map.merge($-default-font-families, $font-families);
+
+/// @type Map
+$font-weights: () !default;
+$font-weights: map.merge($-default-font-weights, $font-weights);
+
+/// @type Map
+$line-heights: () !default;
+$line-heights: map.merge($-default-line-heights, $line-heights);
+
+/// @type Map
+$font-sizes: () !default;
+$font-sizes: map.merge($-default-font-sizes, $font-sizes);

@@ -1,0 +1,36 @@
+// =============================================================================
+// UTILITIES / SPACING
+// One-off spacing adjustments. Steps come from `$utility-spacing-steps`.
+//
+//   .u-mt-4  margin-block-start     .u-p-4   padding
+//   .u-mb-4  margin-block-end       .u-px-4  padding-inline
+//   .u-gap-4 gap                    .u-py-4  padding-block
+//   .u-mx-auto                      centers a block horizontally
+// =============================================================================
+
+@use "sass:map";
+@use "../settings" as s;
+@use "../tools" as *;
+
+$-utilities: (
+  "mt": margin-block-start,
+  "mb": margin-block-end,
+  "p": padding,
+  "px": padding-inline,
+  "py": padding-block,
+  "gap": gap,
+);
+
+$-values: ();
+
+@each $step in s.$utility-spacing-steps {
+  $-values: map.set($-values, $step, spacing($step));
+}
+
+@each $name, $property in $-utilities {
+  @include utilities($name, $property, $-values);
+}
+
+.#{s.$prefix}u-mx-auto {
+  margin-inline: auto;
+}

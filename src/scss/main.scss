@@ -1,0 +1,32 @@
+// =============================================================================
+// STRATEO CSS: ENTRY POINT
+// =============================================================================
+
+// ITCSS layers, from the lowest specificity / widest reach to the highest:
+
+//   1. settings   Design tokens and configuration maps (no CSS output).
+//   2. tools      Functions and mixins (no CSS output).
+//   3. generic    Reset, box-sizing, custom properties on :root.
+//   4. elements   Bare HTML elements (h1, a, img, input...).
+//   5. objects    Layout patterns without cosmetics (o-container, o-grid, o-stack).
+//   6. components BEM UI components (button, card, badge...).
+//   7. utilities  Single-purpose overrides (u-mt-4, u-hidden...).
+
+// Layers 3 to 7 emit CSS and are wrapped in native cascade layers so that the
+// cascade follows the ITCSS order regardless of selector specificity. Styles
+// written by a consuming project outside of any layer always win over the
+// framework, which keeps overrides simple.
+
+// To configure the framework, load the settings with your values first:
+//   @use "strateo/settings" with ($colors: (primary: #0f766e));
+//   @use "strateo/main";
+
+// Each layer has its own entry point (`strateo/components`...), which also
+// makes partial imports possible: see docs/guide/selective-imports.md.
+
+@use "layers";
+@use "generic";
+@use "elements";
+@use "objects";
+@use "components";
+@use "utilities";

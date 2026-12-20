@@ -1,0 +1,190 @@
+// =============================================================================
+// TOOLS / FUNCTIONS
+// Pure Sass functions. No CSS output.
+// =============================================================================
+
+@use "sass:map";
+@use "sass:math";
+@use "sass:meta";
+@use "sass:list";
+@use "sass:string";
+@use "../settings" as s;
+
+/// Registry of the token groups emitted as custom properties.
+/// The key is the custom property prefix (`--{group}-{name}`), the value the
+/// settings map it comes from. `generic/custom-properties` and the accessor
+/// functions below both read it, so names can never drift apart.
+/// @type Map
+$token-groups: (
+  "color": s.$colors,
+  "spacing": s.$spacing,
+  "radius": s.$radii,
+  "shadow": s.$shadows,
+  "font-family": s.$font-families,
+  "font-size": s.$font-sizes,
+  "font-weight": s.$font-weights,
+  "line-height": s.$line-heights,
+  "container": s.$containers,
+  "duration": s.$durations,
+  "ease": s.$easings,
+  "z": s.$z-indexes,
+);
+
+/// Converts a pixel value to rem, based on `$root-font-size`.
+/// Unitless numbers are treated as pixels; rem values are returned untouched.
+/// @param {Number} $value - Value in px, rem or unitless.
+/// @return {Number} Value in rem.
+/// @example scss
+///   rem(24px); // 1.5rem
+///   rem(24);   // 1.5rem
+@function rem($value) {
+  @if meta.type-of($value) != "number" {
+    @error "rem() expects a number, got `#{meta.inspect($value)}`.";
+  }
+
+  @if math.unit($value) == "rem" {
+    @return $value;
+  }
+
+  @if math.is-unitless($value) {
+    $value: $value * 1px;
+  }
+
+  @if math.unit($value) != "px" {
+    @error "rem() only converts px values, got `#{$value}`.";
+  }
+
+  @return math.div($value, s.$root-font-size) * 1rem;
+}
+
+/// Rounds a number to a given number of decimals to keep the output readable.
+/// @access private
+@function -round($value, $decimals: 4) {
+  $factor: math.pow(10, $decimals);
+
+  @return math.div(math.round($value * $factor), $factor);
+}
+
+/// Converts a px or rem length to px, for interpolation maths.
+/// @access private
+@function -to-px($value) {
+  @if math.unit($value) == "rem" {
+    @return math.div($value, 1rem) * s.$root-font-size;
+  }
+
+  @return $value;
+}
+
+/// Builds a `clamp()` that grows linearly from `$min` to `$max` between two
+/// viewport widths. Returns a static rem value when `$min == $max`.
+/// @param {Number} $min - Size at `$min-viewport` and below (px or rem).
+/// @param {Number} $max - Size at `$max-viewport` and above (px or rem).
+/// @param {Number} $min-viewport [$fluid-min-viewport]
+/// @param {Number} $max-viewport [$fluid-max-viewport]
+/// @return {String} A `clamp()` expression.
+/// @example scss
+///   font-size: fluid(16px, 24px);
+///   // clamp(1rem, 0.8333rem + 0.8333vw, 1.5rem)
+@function fluid(
+  $min,
+  $max,
+  $min-viewport: s.$fluid-min-viewport,
+  $max-viewport: s.$fluid-max-viewport
+) {
+  $min-px: -to-px($min);
+  $max-px: -to-px($max);
+
+  @if $min-px == $max-px {
+    @return rem($min-px);
+  }
+
+  $slope: math.div($max-px - $min-px, -to-px($max-viewport) - -to-px($min-viewport));
+  $intercept: $min-px - $slope * -to-px($min-viewport);
+  $lower: math.min($min-px, $max-px);
+  $upper: math.max($min-px, $max-px);
+
+  @return clamp(
+    #{-round(rem($lower))},
+    #{-round(rem($intercept))} + #{-round($slope * 100)}vw,
+    #{-round(rem($upper))}
+  );
+}
+
+/// Returns the custom property reference of a design token, after checking
+/// at compile time that the token exists. Typos fail the build instead of
+/// silently producing an invalid `var()`.
+/// @param {String} $group - A key of `$token-groups` (color, spacing, radius...).
+/// @param {String | Number} $name - Token name in that group.
+/// @return {String} `var(--{prefix}{group}-{name})`.
+/// @example scss
+///   border-radius: token(radius, md); // var(--radius-md)
+@function token($group, $name) {
+  $group: string.unquote("#{$group}");
+
+  @if not map.has-key($token-groups, $group) {
+    @error "Unknown token group `#{$group}`. Available: #{map.keys($token-groups)}.";
+  }
+
+  $tokens: map.get($token-groups, $group);
+
+  // Map keys are quoted strings or numbers: accept `md`, "md" and 4 alike.
+  $key: $name;
+
+  @if meta.type-of($name) != "number" {
+    $key: "#{$name}";
+  }
+
+  @if not map.has-key($tokens, $key) {
+    @error "Unknown #{$group} token `#{$name}`. Available: #{map.keys($tokens)}.";
+  }
+
+  @return var(--#{s.$prefix}#{$group}-#{$name});
+}
+
+/// Shorthand for `token(color, $name)`.
+/// @example scss
+///   color: color(text-muted); // var(--color-text-muted)
+@function color($name) {
+  @return token("color", $name);
+}
+
+/// Shorthand for `token(spacing, $step)`.
+/// @example scss
+///   padding: spacing(4); // var(--spacing-4)
+@function spacing($step) {
+  @return token("spacing", $step);
+}
+
+/// Shorthand for `token(z, $layer)`.
+/// @example scss
+///   z-index: z(modal); // var(--z-modal)
+@function z($layer) {
+  @return token("z", $layer);
+}
+
+/// Returns the raw value of a breakpoint, accepting a key of `$breakpoints`
+/// (or of `$container-breakpoints` when `$container` is true) or a length.
+/// @param {String | Number} $breakpoint
+/// @param {Bool} $container [false]
+/// @return {Number}
+/// @example scss
+///   breakpoint(md);       // 48em
+///   breakpoint(700px);    // 700px
+@function breakpoint($breakpoint, $container: false) {
+  @if meta.type-of($breakpoint) == "number" {
+    @return $breakpoint;
+  }
+
+  $map: s.$breakpoints;
+
+  @if $container {
+    $map: s.$container-breakpoints;
+  }
+  $key: "#{$breakpoint}";
+
+  @if not map.has-key($map, $key) {
+    @error "Unknown breakpoint `#{$breakpoint}`. Available: #{map.keys($map)}.";
+  }
+
+  @return map.get($map, $key);
+}

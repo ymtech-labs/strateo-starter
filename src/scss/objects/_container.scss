@@ -1,0 +1,35 @@
+// =============================================================================
+// OBJECTS / CONTAINER
+// Centers content and caps its width, with a fluid side gutter.
+//
+//   <div class="o-container">…</div>              max width: container lg
+//   <div class="o-container o-container--md">…</div>
+//   <div class="o-container o-container--full">…</div>  gutter only
+//
+// Override per instance with the custom property:
+//   style="--o-container-max: 72rem"
+// =============================================================================
+
+@use "../settings" as s;
+@use "../tools" as *;
+
+.#{s.$prefix}o-container {
+  --#{s.$prefix}o-container-gutter: #{fluid(16px, 32px)};
+
+  inline-size: min(
+    100% - 2 * var(--#{s.$prefix}o-container-gutter),
+    var(--#{s.$prefix}o-container-max, #{token(container, lg)})
+  );
+  margin-inline: auto;
+
+  // One modifier per container width defined in the settings.
+  @each $size, $_ in s.$containers {
+    &--#{$size} {
+      --#{s.$prefix}o-container-max: #{token(container, $size)};
+    }
+  }
+
+  &--full {
+    --#{s.$prefix}o-container-max: 100%;
+  }
+}

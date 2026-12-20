@@ -1,0 +1,16 @@
+// =============================================================================
+// ELEMENTS
+// Loads the whole elements layer inside its cascade layer:
+//   @use "strateo/elements";
+// Each @use is emitted once per compilation, however many files load it.
+// =============================================================================
+
+@use "sass:meta";
+@use "../layers";
+
+@layer elements {
+  @include meta.load-css("typography");
+  @include meta.load-css("links");
+  @include meta.load-css("images");
+  @include meta.load-css("forms");
+}

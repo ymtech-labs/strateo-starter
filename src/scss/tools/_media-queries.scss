@@ -1,0 +1,66 @@
+// =============================================================================
+// TOOLS / MEDIA QUERIES
+// Mobile-first media and container queries, using the range syntax.
+// No CSS output.
+// =============================================================================
+
+@use "functions" as fn;
+
+/// Applies styles from a breakpoint and up.
+/// @param {String | Number} $from - Breakpoint key or length.
+/// @example scss
+///   .card {
+///     padding: spacing(4);
+///     @include media-up(md) { padding: spacing(8); }
+///   }
+///   // @media (width >= 48em) { .card { padding: var(--spacing-8); } }
+@mixin media-up($from) {
+  @media (width >= #{fn.breakpoint($from)}) {
+    @content;
+  }
+}
+
+/// Applies styles below a breakpoint. Use sparingly: prefer `media-up()`.
+/// @param {String | Number} $until - Breakpoint key or length (exclusive).
+/// @example scss
+///   @include media-down(md) { display: none; } // @media (width < 48em)
+@mixin media-down($until) {
+  @media (width < #{fn.breakpoint($until)}) {
+    @content;
+  }
+}
+
+/// Applies styles between two breakpoints (`$from` inclusive, `$until` exclusive).
+/// @example scss
+///   @include media-between(md, lg) { ... } // @media (48em <= width < 64em)
+@mixin media-between($from, $until) {
+  @media (#{fn.breakpoint($from)} <= width < #{fn.breakpoint($until)}) {
+    @content;
+  }
+}
+
+/// Applies styles when the nearest (or named) container reaches a size.
+/// The container itself must declare `container-type: inline-size`.
+/// @param {String | Number} $from - Key of `$container-breakpoints` or length.
+/// @param {String} $name [null] - Optional container name.
+/// @example scss
+///   .card-list { container: card-list / inline-size; }
+///   .card {
+///     @include container-up(md, card-list) { display: grid; }
+///   }
+///   // @container card-list (width >= 40rem) { .card { display: grid; } }
+@mixin container-up($from, $name: null) {
+  $size: fn.breakpoint($from, $container: true);
+
+  @if $name {
+    // The name is interpolated; its format is the caller's responsibility.
+    // stylelint-disable-next-line container-name-pattern
+    @container #{$name} (width >= #{$size}) {
+      @content;
+    }
+  } @else {
+    @container (width >= #{$size}) {
+      @content;
+    }
+  }
+}

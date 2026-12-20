@@ -1,0 +1,10 @@
+// =============================================================================
+// GENERIC / BOX-SIZING
+// Predictable sizing: padding and borders are included in width and height.
+// =============================================================================
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
