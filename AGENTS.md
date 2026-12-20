@@ -137,6 +137,44 @@ never add responsive variants.
 - No `!important`: the cascade layers already order the layers, and project styles written outside
   any layer win over the starter.
 
+## Adopting Strateo in an existing project
+
+Migrating means rewriting the existing styles with the rules of this file, not copying old CSS into
+components. Migrate step by step and audit every existing rule:
+
+1. **Isolate what is not migrated yet.** Add two layers to `src/scss/_layers.scss`, after the
+   elements: `@layer generic, elements, vendor, legacy, objects, components, utilities;`
+   - `vendor`: third-party CSS (date picker, carousel, code highlighting…) is kept, not rewritten.
+     Load it inside its layer: `@layer vendor { @include meta.load-css("<path>"); }`. It then wins
+     over the reset and the element defaults, and components can still override it.
+   - `legacy`: the old project CSS waiting to be migrated, loaded the same way. Pages not migrated
+     keep their look, and migrated components win over it.
+
+   Never leave CSS outside the layers: unlayered styles beat every layer, components included.
+   If old class names collide with Strateo ones (`.card`, `.button`…), set `$prefix` in
+   `settings/_config.scss` (for example `st-`) before migrating.
+
+2. **One component or page at a time.** Delete the legacy rules a change replaces in that same
+   change. Start with the old reset and bare element rules (`a`, `h1`, `button`…): the `generic`
+   and `elements` layers replace them. The migration ends when `legacy` is empty: then remove the
+   layer and its declaration.
+3. **Layout first.** Replace hand-written grids, stacks and containers (`card-grid`, `wrapper`…)
+   with objects (`o-grid`, `o-stack`, `o-container`), using their modifiers or custom properties
+   for variants. A component keeps only its visual identity.
+4. **Map every raw value to a token.** Snap values close to the scale (`0.8rem` → `spacing(3)`) and
+   accept the small visual shift; add a map entry only for a value reused across components. Brand
+   colors and fonts are not snapped: they are the project's identity and go in the maps (see
+   [Tokens, not values](#tokens-not-values)).
+5. **Viewport units are raw values too.** On spacing, gaps and font sizes (`padding: 5vw`), use
+   `fluid($min, $max)`, which compiles to a `clamp()`, or document one justified disable per
+   occurrence. On dimensions they need nothing: `min-height: 100dvh`.
+6. **Replace project helpers with existing utilities** (`.visually-hidden` → `u-visually-hidden`).
+   A helper with no equivalent belongs to a component, or becomes a utility under the rules of
+   [Utilities](#utilities).
+7. **Delete every example component the project does not use**, and its `_index.scss` line.
+8. **Check the result.** `pnpm lint` passes. Compare screenshots before and after at mobile and
+   desktop widths, and list the intended differences.
+
 ## Lint
 
 `stylelint.config.js` extends `stylelint/index.js`, which holds the rules shared by every project
