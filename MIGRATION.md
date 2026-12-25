@@ -9,40 +9,167 @@ stays usable after every commit.
 
 This file is only needed during the migration. A project created from the starter can delete it.
 
-## Allowed visual differences
+**Do not change any file of the project before the user has answered the questions of
+[step 2](#2-ask-then-wait).** Step 1 only reads the project.
 
-Values move to the nearest token, so the site looks the same, not identical to the pixel. Compare the
-rendered values before and after, at 390px and 1440px wide:
+## 1. Look at the project
 
-| Value                   | Accepted without comment |
-| ----------------------- | ------------------------ |
-| Spacing (padding, gap…) | Up to 4px                |
-| Border radius           | Up to 4px                |
-| Font size               | Up to 2px                |
-| Brand colors and fonts  | None                     |
+### Take the "before" screenshots
 
-Beyond these limits, choose one:
-
-- **Several components use the value:** add an entry to the map in `src/scss/settings/`.
-- **Otherwise:** keep the nearest token, and list the difference with its reason in the pull request.
-
-The steps of the scales are further apart at the top (48px, 64px and 80px for spacing), so large
-spacing and headings are where the limits are most often exceeded.
-
-## 1. Take the "before" screenshots
-
-Before any change, capture every page at **390×844** and **1440×900**. Any tool works. Playwright
-does not need to be added to the project:
+Capture every page at **390×844** and **1440×900**, and keep the images out of the commits. The script
+below also loads the `loading="lazy"` images, which a plain full-page capture leaves blank, and
+measures horizontal overflow. It lives in its own folder, next to the project:
 
 ```sh
-pnpm dlx playwright install chromium
-pnpm dlx playwright screenshot --full-page --viewport-size=390,844 <url> before-390.png
-pnpm dlx playwright screenshot --full-page --viewport-size=1440,900 <url> before-1440.png
+mkdir ../strateo-capture && cd ../strateo-capture
+pnpm init && pnpm add playwright && pnpm exec playwright install chromium
 ```
 
-Keep the images out of the commits.
+```js
+// ../strateo-capture/capture.mjs
+// Usage: node capture.mjs <before|after> <url> [<url>...]
+import { chromium } from 'playwright';
 
-## 2. Copy the files
+const VIEWPORTS = [
+  { width: 390, height: 844 },
+  { width: 1440, height: 900 },
+];
+
+const [label, ...urls] = process.argv.slice(2);
+
+if (!label || urls.length === 0) {
+  throw new Error('Usage: node capture.mjs <before|after> <url> [<url>...]');
+}
+
+const toFileName = (url, width) => {
+  const { pathname } = new URL(url);
+  const page = pathname.replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '') || 'home';
+
+  return `${label}-${page}-${width}.png`;
+};
+
+// Runs in the page: loads lazy images, waits for the fonts, returns the content width.
+const settlePage = async () => {
+  const images = [...document.images];
+
+  images.forEach((image) => {
+    image.loading = 'eager';
+  });
+  // A broken image must not stop the capture.
+  await Promise.allSettled(images.map((image) => image.decode()));
+  await document.fonts.ready;
+
+  return document.documentElement.scrollWidth;
+};
+
+const capture = async (browser, url, viewport) => {
+  const page = await browser.newPage({ viewport, reducedMotion: 'reduce' });
+
+  await page.goto(url);
+
+  const contentWidth = await page.evaluate(settlePage);
+  const path = toFileName(url, viewport.width);
+
+  await page.screenshot({ path, fullPage: true });
+  await page.close();
+
+  const overflow =
+    contentWidth > viewport.width ? `OVERFLOW, content is ${contentWidth}px wide` : 'ok';
+
+  console.log(`${path}: ${overflow}`);
+};
+
+const browser = await chromium.launch();
+
+try {
+  for (const url of urls) {
+    for (const viewport of VIEWPORTS) {
+      await capture(browser, url, viewport);
+    }
+  }
+} finally {
+  await browser.close();
+}
+```
+
+**By hand**, without a script: open the DevTools of Chrome, turn on the device toolbar, set the size,
+scroll to the bottom of the page so that every image loads, go back to the top, then run **Capture full
+size screenshot** from the command menu (<kbd>Ctrl</kbd> or <kbd>Cmd</kbd> + <kbd>Shift</kbd> +
+<kbd>P</kbd>). The page overflows if this is `true` in the console:
+
+```js
+document.documentElement.scrollWidth > document.documentElement.clientWidth;
+```
+
+Write down every overflow that exists **before** the migration: it is an old defect to report, not an
+effect of Strateo.
+
+### List the values
+
+Count the values of the old styles (adapt the path and the extensions):
+
+```sh
+grep -rhoE '(font-size|line-height|padding|margin|gap|border-radius|max-width)[a-z-]*: *[^;]+' src/styles \
+  | sort | uniq -c | sort -rn
+```
+
+Replace each custom property or variable with its value, and convert everything to px. For a value in
+`em`, `vh`, `vw` or `clamp()`, measure the rendered size at both widths. List the colors, the fonts
+and the breakpoints too, and check whether the site has a dark theme.
+
+Then sort the values:
+
+- **Kept:** the value is used by several components, or it belongs to the identity of the site, like
+  the size of the main headings. It becomes the value of a token.
+- **Isolated:** the others. They are rounded to the nearest token.
+
+Values that are almost the same (13, 14 and 15px) are usually one intention: keep the most used one,
+and treat the others as isolated. One token per old value would only rename the disorder.
+
+## 2. Ask, then wait
+
+Ask all the questions **in one message**, in the language of the user, then stop until they answer. If
+you cannot ask during the task, end it with the questions. Do not ask what the code already tells
+you: with each question, give what you found and what you recommend.
+
+| Question                                                                             | Recommend by default                                                         |
+| ------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------- |
+| **Scope:** the whole site or one page first? One pull request or several?            | Small site: everything in one. Large site: one pull request per page         |
+| **Fidelity:** keep the design as it is, or accept to harmonize it?                   | Keep it: only isolated values move                                           |
+| **Tokens:** "I found these sizes, spacings and radii. I keep these and round those." | The list of step 1, with the number of uses and the token each value goes to |
+| **Identity:** which colors, fonts and heading sizes must not change?                 | The ones you found, by name and value                                        |
+| **Mobile:** do large headings keep their size at 390px, or shrink?                   | Keep the size, except for headings that overflow: name them                  |
+| **Dark theme:** the site has none. Is one planned? _(Skip it if the site has one.)_  | No: turn it off now, and add it later as a separate task                     |
+
+- "Do your best" means yes to every recommendation. An unanswered question does not: ask it again.
+- Sum up the answers in a short plan: scope, token values, values that will be rounded, what must not
+  change. Wait for the user to approve it, then start step 3. If they said "do your best", show the plan
+  and start.
+- Copy the plan into the description of the pull request.
+
+## Allowed visual differences
+
+Tokens take the values of the site first ([step 4](#4-align-the-tokens)), so most values do not move.
+These limits are only for the **isolated** values, rounded to the nearest token. Compare the rendered
+values before and after:
+
+| Value                                | Checked at       | Accepted without comment |
+| ------------------------------------ | ---------------- | ------------------------ |
+| Spacing (padding, gap…)              | 390px and 1440px | Up to 4px                |
+| Border radius                        | 390px and 1440px | Up to 4px                |
+| Font size                            | 1440px           | Up to 2px                |
+| Identity: colors, fonts and headings | 390px and 1440px | Only what the plan says  |
+
+At 390px, font sizes have no limit in pixels, because tokens can shrink on small screens. Check
+instead that every text is readable and that none overflows.
+
+Beyond these limits, the value was probably not isolated: adjust the scale as in step 4. If it really
+is used once, keep the nearest token and list the difference with its reason in the pull request.
+
+Colors that are not part of the identity, like the gray of a border, can move to the nearest token if
+the contrast of the text stays at 4.5:1 or more.
+
+## 3. Copy the files
 
 Download the starter next to the project, then delete that copy once the files are in place:
 
@@ -70,17 +197,67 @@ pnpm dlx degit ymtech-labs/strateo-starter ../strateo-tmp
   `stylelint.config.js` until they are gone. They would fail the lint.
 - Replace the [Commands](AGENTS.md#commands) section of `AGENTS.md` with the project's own commands.
 
-## 3. Connect the bundler
+## 4. Align the tokens
+
+Before migrating any component, write the values of the plan in the maps of `src/scss/settings/`. The
+starter was copied to be changed: its values are placeholders, not a design to move the site to.
+
+**Change the values, keep the names.** The components, the utilities and the lint rules rely on them. Add
+an entry only when no name is left for a value to keep, and keep each scale in ascending order.
+
+| Tokens                     | File                | How to align them                                                                                                          |
+| -------------------------- | ------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| Colors                     | `_colors.scss`      | Give each role the color the site uses for it: text, muted text, background, borders, brand                                |
+| Fonts                      | `_typography.scss`  | Same families, same weights                                                                                                |
+| Line height                | `_typography.scss`  | `"base"`: the line height of the old `body`, without a unit, or `normal` if it had none                                    |
+| Font sizes                 | `_typography.scss`  | `"base"` is the size of the old `body`, usually `(16px, 16px)`. Then place the other sizes to keep, from `"xs"` to `"4xl"` |
+| Spacing                    | `_spacing.scss`     | Replace the nearest step (`3: 0.8rem`), or add one if none is close (`22: 5.5rem`)                                         |
+| Radii, shadows, containers | `_tokens.scss`      | Same method                                                                                                                |
+| Breakpoints                | `_breakpoints.scss` | The widths where the old layout changes, in `em`                                                                           |
+
+Once a spacing step is changed, its key is only a rank, no longer a multiple of 4px: correct the comment at
+the top of `_spacing.scss`.
+
+A font size is a pair, in px: its value on a 320px screen, then on a 1280px one. It grows between the
+two.
+
+```scss
+'2xl': (
+  24px,
+  32px,
+), // shrinks on mobile: about 25px at 390px
+'3xl': (
+  48px,
+  48px,
+), // does not change on mobile
+```
+
+On mobile, check the longest word of each large heading: a long word in capitals can overflow a 390px
+screen at 48px. If it does, lower the first value of the pair.
+
+If the site has no dark theme, set `$enable-dark-theme` to `false` in `settings/_config.scss`.
+
+## 5. Connect the bundler
 
 1. Install `sass-embedded` in the range the bundler expects: `pnpm info vite peerDependencies`.
    Vite 8 expects `^1.70.0`, so run `pnpm add -D sass-embedded@^1.70.0`, not 2.x. The starter compiles
    with both. Do not copy the starter's `sass` package.
+   With **pnpm 11 or later**, the installation then fails with `ERR_PNPM_IGNORED_BUILDS`: pnpm wants a
+   decision on the install script of `@parcel/watcher`, a dependency of `sass-embedded`. The package
+   ships ready-made binaries, so refuse the script in `pnpm-workspace.yaml`, at the root (create the
+   file if needed), then run `pnpm install` again and commit the file. Without it, the CI fails too.
+
+   ```yaml
+   allowBuilds:
+     '@parcel/watcher': false
+   ```
+
 2. Import the entry point once, from the application entry file (`src/main.ts` with Vite), in place
    of the old stylesheets: `import "./scss/main.scss";`.
 
 Commit this step together with the next one: between the two, the old styles are not loaded.
 
-## 4. Isolate the old CSS
+## 6. Isolate the old CSS
 
 ### Load it in a layer
 
@@ -89,13 +266,15 @@ Old CSS goes in a `legacy` layer, which components override:
 1. In `src/scss/_layers.scss`:
    `@layer generic, elements, legacy, objects, components, utilities;`
 2. Create `src/scss/legacy/_index.scss`. Load every old stylesheet, reset included, in its original
-   order. Paths are relative to this file, without the extension:
+   order, after the [browser defaults](#restore-the-browser-defaults). Paths are relative to this file,
+   without the extension:
 
    ```scss
    @use 'sass:meta';
    @use '../layers';
 
    @layer legacy {
+     @include meta.load-css('browser-defaults'); // src/scss/legacy/_browser-defaults.scss
      @include meta.load-css('../../styles/reset'); // src/styles/reset.css
      @include meta.load-css('../../styles/main'); // src/styles/main.css
    }
@@ -115,11 +294,133 @@ Old CSS goes in a `legacy` layer, which components override:
 
 - Remove the example components from `components/_index.scss`. Loaded, they would restyle old classes
   with the same name (`.card`, `.header`…). Put each line back when you migrate that component.
-- If the site has no dark theme, set `$enable-dark-theme` to `false` in `settings/_config.scss`. A
-  dark theme is a new feature, for a separate task.
-- Set `"base"` in `$-default-line-heights` (`settings/_typography.scss`) to the line height of the old
-  `body`, without a unit, or `normal` if it had none.
-- Put the brand colors and fonts in the maps, unchanged.
+
+  If no component is left, keep a comment in the block, or Stylelint rejects it (`block-no-empty`):
+
+  ```scss
+  @layer components {
+    // Components are added back one by one during the migration.
+  }
+  ```
+
+### Restore the browser defaults
+
+The `generic` and `elements` layers style what the old CSS left to the browser: margins, heading sizes,
+line breaks, images, form fields. Create `src/scss/legacy/_browser-defaults.scss` to cancel them for the
+components that are not migrated yet. `revert` goes back to the style of the browser, and since the file
+is loaded first, any rule of the old CSS still wins:
+
+```scss
+// Cancels the generic and elements layers until every component is migrated.
+
+:where(:root) {
+  accent-color: revert;
+}
+
+:where(body, h1, h2, h3, h4, h5, h6, p, figure, blockquote, dl, dd, pre, hr) {
+  margin: revert;
+}
+
+:where(h1, h2, h3, h4, h5, h6) {
+  font-family: revert;
+  font-size: revert;
+  font-weight: revert;
+  line-height: revert;
+  text-wrap: revert;
+}
+
+:where(p, li, dd, figcaption, blockquote) {
+  text-wrap: revert;
+  overflow-wrap: revert;
+}
+
+:where(ul, ol) {
+  margin: revert;
+  padding: revert;
+  list-style: revert;
+}
+
+:where(small, code, kbd, samp, pre) {
+  font-family: revert;
+  font-size: revert;
+}
+
+:where(pre) {
+  overflow-x: revert;
+  padding: revert;
+  border-radius: revert;
+  background-color: revert;
+}
+
+:where(hr) {
+  border: revert;
+}
+
+:where(a) {
+  color: revert;
+  text-decoration-thickness: revert;
+  text-underline-offset: revert;
+  transition: revert;
+}
+
+:where(img, picture, video, canvas, svg) {
+  display: revert;
+  max-inline-size: revert;
+  font-style: revert;
+}
+
+:where(button, input, select, textarea) {
+  cursor: revert;
+  font: revert;
+  color: revert;
+  letter-spacing: revert;
+}
+
+:where(input, select, textarea) {
+  resize: revert;
+
+  inline-size: revert;
+  min-block-size: revert;
+  padding: revert;
+  border: revert;
+  border-radius: revert;
+
+  opacity: revert;
+  background-color: revert;
+
+  transition: revert;
+}
+
+:where(input, textarea)::placeholder {
+  color: revert;
+  opacity: revert;
+}
+
+:where(label, legend) {
+  display: revert;
+  padding: revert;
+  font-weight: revert;
+}
+
+:where(label, summary, [role='button']) {
+  cursor: revert;
+}
+
+:where(fieldset) {
+  min-inline-size: revert;
+  margin: revert;
+  padding: revert;
+  border: revert;
+}
+```
+
+This file is temporary, like the other [global rules](#global-rules). Three effects are left out:
+
+- **`body`** takes its font, size, line height and colors from the tokens of step 4.
+- **`box-sizing: border-box`** applies to every element. If the old CSS did not set it, add
+  `box-sizing: content-box` to the old rules whose size changes.
+- **Images** keep their ratio, whatever their `height` attribute. If one was stretched on purpose, set
+  its `height` in the old stylesheet.
 
 ### Remove what would beat the new components
 
@@ -148,13 +449,13 @@ Some old rules win over the new components, even from the `legacy` layer:
 
 ### Check that nothing moved
 
-Take the screenshots again: the site must look as it did before. What moved comes from the `generic`
-and `elements` layers, which now style what the old CSS left to the browser: heading sizes, `inline`
-images, line breaks in long words… Restore the old value in the old stylesheet, for example
-`h2 { font-size: 1.5em; }`. This rule is temporary and goes away like the other
-[global rules](#global-rules).
+Take the screenshots again: the site must look exactly as it did before. If something moved:
 
-## 5. Migrate one component at a time
+1. Compare the computed styles of the element with the old site, in the DevTools.
+2. If the value comes from the `body`, correct the token of step 4.
+3. Otherwise, restore the old value in the old stylesheet, for example `h2 { font-size: 1.5em; }`.
+
+## 7. Migrate one component at a time
 
 Rewrite the component, rename its classes in the HTML and the JavaScript, and delete its old rules from
 `legacy`, `!important` included, all in the same commit.
@@ -164,15 +465,19 @@ Rewrite the component, rename its classes in the HTML and the JavaScript, and de
 - **An old class has the same name as a Strateo one** (`.card`): same method. The conflict only exists
   while `legacy` does, so do not set `$prefix` for it.
 - **Layout:** replace hand-written grids, columns and wrappers with
-  [layout objects](AGENTS.md#layout-objects).
+  [layout objects](AGENTS.md#layout-objects). `o-grid` chooses its number of columns from the space it
+  gets, so the old breakpoints no longer apply. Set `--o-grid-min` to get the same number of columns as
+  before at 390px and 1440px, and look at the widths in between. If the columns must change at an exact
+  width, write the media query in the component.
 - **Helpers:** replace them with existing utilities (`.visually-hidden` → `u-visually-hidden`). A
   helper with no equivalent belongs to a component, or becomes a utility under the rules of
   [Utilities](AGENTS.md#utilities).
 
 ### Global rules
 
-The old reset and the bare element rules (`a`, `h1`, `button`…) stay in `legacy` as long as a component
-that is not migrated needs them. Do not delete them all at once: every remaining page would change.
+The browser defaults, the old reset and the bare element rules (`a`, `h1`, `button`…) stay in `legacy`
+as long as a component that is not migrated needs them. Do not delete them all at once: every remaining
+page would change.
 
 - **A migrated component must not depend on them.** Declare in the component what it needs, with the
   corrections below, even if the old reset hides the effect for now. To see it, comment out the global
@@ -193,13 +498,15 @@ Keep the starter's `generic` and `elements` layers as they are, and correct thei
 
 ### Values
 
-Map every raw value to a token, within the [allowed differences](#allowed-visual-differences):
+The values to keep already have their token. Round the isolated ones to the nearest token, within the
+[allowed differences](#allowed-visual-differences):
 
-- **Spacing, radius:** nearest step (`0.8rem` → `spacing(3)`).
+- **Spacing, radius:** nearest step (`0.9rem` → `spacing(4)`).
 - **Color used once:** nearest token. If none is close, `color-mix()` from tokens. Add a role only if
   neither fits.
 - **Font size:** the token whose **maximum** is nearest to the desktop size. Then check at 390px that
-  the text is readable and does not overflow.
+  the text is readable and does not overflow. Names that start with a digit need quotes:
+  `token(font-size, "3xl")`.
 - **Padding or gap in `vh` or `vw`:** `fluid($min, $max)`, with the two steps of the spacing scale
   nearest to the old size measured at 390px and 1440px. If both give the same step, use `spacing()`.
 - **Height in `vh`:** the same number in `svh` (`80vh` → `80svh`).
@@ -213,23 +520,19 @@ padding: fluid(1.5rem, 5rem); // spacing(6) to spacing(20)
 `vh` follows the height of the screen and `fluid()` its width. If the size measured at 390px leaves too
 little room for the content, take a smaller first step and list the difference.
 
-## 6. Finish
+## 8. Finish
 
 1. Check that `legacy` is empty, then remove its folder, its `@use` and its name in `_layers.scss`.
    Remove the old styles folder from `ignoreFiles` too.
-2. Delete the example components the project does not use.
+2. Delete the example components the project does not use. `AGENTS.md` names some of them, such as
+   `_button.scss` and `_badge.scss`: replace these mentions with components of the project.
 3. Update the project's `README.md`: stack, commands, folders, style conventions.
 4. Run the project's checks, `pnpm lint:styles` and the production build.
 5. Take the screenshots again at the same sizes, compare, and list every difference beyond the
    [limits](#allowed-visual-differences) with its reason.
-6. Check that no page overflows horizontally at 390px and 1440px. In the browser console, this must be
-   `false`:
-
-   ```js
-   document.documentElement.scrollWidth > document.documentElement.clientWidth;
-   ```
-
-7. Delete `MIGRATION.md` and the section of `AGENTS.md` that links to it.
+6. Check that no page overflows horizontally, at 390px, at 1440px and at a few widths in between. The
+   capture script reports it for the first two.
+7. Delete the `../strateo-capture` folder, `MIGRATION.md` and the section of `AGENTS.md` that links to it.
 
 ## Commits and pull request
 

@@ -123,6 +123,9 @@ modifier before creating a near-duplicate.
   Groups for `token()`: `radius`, `shadow`, `font-family`, `font-size`, `font-weight`,
   `line-height`, `container`, `duration`, `ease`.
 
+- Names that start with a digit need quotes, because SCSS reads `3xl` as a number:
+  `token(font-size, "3xl")`, and the same for `"2xl"` and `"4xl"`.
+
 - Never hard-code colors, spacing, radii, shadows, font families, font sizes, durations or z-index.
   Stylelint rejects them (`scale-unlimited/declaration-strict-value`). Allowed raw values: `0`, `auto`,
   `none`, `normal`, `currentcolor`, `transparent`, CSS-wide keywords, border widths such as `1px`,
@@ -185,8 +188,9 @@ never add responsive variants.
 
 ## Adopting Strateo in an existing project
 
-To add Strateo to a project that already has styles, follow [MIGRATION.md](MIGRATION.md). It keeps the
-old CSS in a `legacy` layer and replaces it one component at a time. While `src/scss/legacy/` exists,
+To add Strateo to a project that already has styles, follow [MIGRATION.md](MIGRATION.md). Read the
+project and ask the user its questions before changing any file. The tokens then take the values of
+the site, and the old CSS waits in a `legacy` layer, replaced one component at a time. While `src/scss/legacy/` exists,
 the migration is not finished: never add new styles there.
 
 ## Lint

@@ -117,7 +117,8 @@ $token-groups: (
 /// @param {String | Number} $name - Token name in that group.
 /// @return {String} `var(--{prefix}{group}-{name})`.
 /// @example scss
-///   border-radius: token(radius, md); // var(--radius-md)
+///   border-radius: token(radius, md);  // var(--radius-md)
+///   font-size: token(font-size, "3xl"); // quotes: SCSS reads 3xl as a number
 @function token($group, $name) {
   $group: string.unquote("#{$group}");
 
@@ -135,6 +136,11 @@ $token-groups: (
   }
 
   @if not map.has-key($tokens, $key) {
+    // `3xl` is parsed as the number 3 with the unit `xl`, not as a name.
+    @if meta.type-of($name) == "number" and map.has-key($tokens, "#{$name}") {
+      @error "Token names starting with a digit need quotes: write token(#{$group}, \"#{$name}\").";
+    }
+
     @error "Unknown #{$group} token `#{$name}`. Available: #{map.keys($tokens)}.";
   }
 
