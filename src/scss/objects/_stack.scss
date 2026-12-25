@@ -4,7 +4,13 @@
 //
 //   <div class="o-stack">…</div>             gap: spacing(4)
 //   <div class="o-stack o-stack--lg">…</div> gap: spacing(8)
-//   style="--o-stack-gap: var(--spacing-6)"  one-off value
+//
+// One-off gap, set by the component on the same element:
+//   <section class="hero o-stack">…</section>
+//   .hero { --o-stack-gap: #{spacing(6)}; }
+//
+// The default is declared on every stack, so a nested one never inherits the
+// gap of its parent.
 // =============================================================================
 
 @use "../settings" as s;
@@ -19,9 +25,11 @@ $-gaps: (
 );
 
 .#{s.$prefix}o-stack {
+  --#{s.$prefix}o-stack-gap: #{spacing(4)};
+
   display: flex;
   flex-direction: column;
-  gap: var(--#{s.$prefix}o-stack-gap, #{spacing(4)});
+  gap: var(--#{s.$prefix}o-stack-gap);
 
   @each $name, $step in $-gaps {
     &--#{$name} {

@@ -2,17 +2,18 @@
 // COMPONENTS / FORM
 // Layout and messages around the native controls styled in elements/forms.
 //
-//   <form class="form">
-//     <div class="form__field">
+//   <form class="form o-stack">
+//     <div class="form__field o-stack">
 //       <label class="form__label form__label--required" for="email">E-mail</label>
 //       <input id="email" type="email" aria-describedby="email-hint" required>
 //       <p class="form__hint" id="email-hint">Nous ne le partagerons pas.</p>
 //     </div>
-//     <div class="form__field">
+//     <div class="form__field o-stack">
 //       <label class="form__label" for="name">Nom</label>
 //       <input id="name" aria-invalid="true" aria-describedby="name-error">
 //       <p class="form__error" id="name-error">Ce champ est requis.</p>
 //     </div>
+//     <div class="form__row o-grid">two fields side by side</div>
 //     <label class="form__check"><input type="checkbox"> J'accepte</label>
 //     <div class="form__actions"><button class="button">Envoyer</button></div>
 //   </form>
@@ -22,14 +23,10 @@
 @use "../tools" as *;
 
 .#{s.$prefix}form {
-  display: flex;
-  flex-direction: column;
-  gap: spacing(5);
+  --#{s.$prefix}o-stack-gap: #{spacing(5)};
 
   &__field {
-    display: flex;
-    flex-direction: column;
-    gap: spacing(1);
+    --#{s.$prefix}o-stack-gap: #{spacing(1)};
   }
 
   // Invalid fields are driven by `aria-invalid`, so screen readers and the
@@ -40,9 +37,8 @@
 
   // Fields side by side as soon as they fit at 14rem.
   &__row {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr));
-    gap: spacing(5) spacing(4);
+    --#{s.$prefix}o-grid-min: 14rem;
+    --#{s.$prefix}o-grid-gap: #{spacing(5) spacing(4)};
   }
 
   &__label {

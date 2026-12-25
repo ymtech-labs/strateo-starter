@@ -3,7 +3,7 @@
 //
 //   <article class="card">
 //     <div class="card__media"><img src="…" alt="…"></div>
-//     <div class="card__body">
+//     <div class="card__body o-stack">
 //       <h3 class="card__title">Titre</h3>
 //       <p class="card__text">Description.</p>
 //     </div>
@@ -37,15 +37,14 @@
   }
 
   &__body {
-    display: flex;
-    flex: 1;
-    flex-direction: column;
-    gap: spacing(2);
+    --#{s.$prefix}o-stack-gap: #{spacing(2)};
 
+    flex: 1;
     padding: spacing(4);
 
     @include container-up(md, card) {
-      gap: spacing(3);
+      --#{s.$prefix}o-stack-gap: #{spacing(3)};
+
       padding: spacing(6);
     }
   }

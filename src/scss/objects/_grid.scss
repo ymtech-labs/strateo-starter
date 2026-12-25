@@ -5,11 +5,17 @@
 // 1. Intrinsic (default): as many columns as fit, each at least
 //    `--o-grid-min` wide. Responsive without any media query.
 //      <ul class="o-grid" role="list">…</ul>
-//      style="--o-grid-min: 12rem"
 //
 // 2. Fixed columns: a single column on small screens, N columns from the
 //    `md` breakpoint.
 //      <div class="o-grid o-grid--cols-3">…</div>
+//
+// One-off values, set by the component on the same element:
+//   <ul class="gallery o-grid" role="list">…</ul>
+//   .gallery { --o-grid-min: 12rem; --o-grid-gap: #{spacing(6)}; }
+//
+// The defaults are declared on every grid, so a nested one never inherits the
+// values of its parent.
 // =============================================================================
 
 @use "../settings" as s;
@@ -18,12 +24,12 @@
 $-column-counts: (2, 3, 4);
 
 .#{s.$prefix}o-grid {
+  --#{s.$prefix}o-grid-min: 16rem;
+  --#{s.$prefix}o-grid-gap: #{spacing(4)};
+
   display: grid;
-  grid-template-columns: repeat(
-    auto-fit,
-    minmax(min(var(--#{s.$prefix}o-grid-min, 16rem), 100%), 1fr)
-  );
-  gap: var(--#{s.$prefix}o-grid-gap, #{spacing(4)});
+  grid-template-columns: repeat(auto-fit, minmax(min(var(--#{s.$prefix}o-grid-min), 100%), 1fr));
+  gap: var(--#{s.$prefix}o-grid-gap);
 
   @each $count in $-column-counts {
     &--cols-#{$count} {

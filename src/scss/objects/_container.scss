@@ -6,8 +6,12 @@
 //   <div class="o-container o-container--md">…</div>
 //   <div class="o-container o-container--full">…</div>  gutter only
 //
-// Override per instance with the custom property:
-//   style="--o-container-max: 72rem"
+// One-off width, set by the component on the same element:
+//   <div class="article o-container">…</div>
+//   .article { --o-container-max: 72rem; }
+//
+// The default is declared on every container, so a nested one never inherits
+// the width of its parent.
 // =============================================================================
 
 @use "../settings" as s;
@@ -15,10 +19,11 @@
 
 .#{s.$prefix}o-container {
   --#{s.$prefix}o-container-gutter: #{fluid(16px, 32px)};
+  --#{s.$prefix}o-container-max: #{token(container, lg)};
 
   inline-size: min(
     100% - 2 * var(--#{s.$prefix}o-container-gutter),
-    var(--#{s.$prefix}o-container-max, #{token(container, lg)})
+    var(--#{s.$prefix}o-container-max)
   );
   margin-inline: auto;
 
