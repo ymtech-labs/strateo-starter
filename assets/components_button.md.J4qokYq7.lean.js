@@ -1,0 +1,7 @@
+import{t as c,c as u,f as p,m as o}from"./chunks/html.DhVTRK3O.js";import{d as h,C as b,o as m,c as g,a5 as s,E as k}from"./chunks/framework.Bp_zOXiA.js";const E=JSON.parse('{"title":"Button","description":"","frontmatter":{},"headers":[],"relativePath":"components/button.md","filePath":"components/button.md","lastUpdated":1797783938000}'),v={name:"components/button.md"},q=h({...v,setup(y){const i=[{type:"select",name:"variant",label:"Variante",options:[{label:"Primaire",value:""},{label:"Secondaire",value:"secondary"},{label:"Danger",value:"danger"},{label:"Contour",value:"outline"},{label:"Fantôme",value:"ghost"}]},{type:"select",name:"size",label:"Taille",options:[{label:"Moyenne",value:""},{label:"Petite",value:"sm"},{label:"Grande",value:"lg"}]},{type:"toggle",name:"block",label:"Pleine largeur"},{type:"toggle",name:"icon",label:"Icône"},{type:"toggle",name:"disabled",label:"Désactivé"}],n=`<svg class="button__icon" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+    <path d="M10 3a1 1 0 0 1 1 1v5h5a1 1 0 1 1 0 2h-5v5a1 1 0 1 1-2 0v-5H4a1 1 0 1 1 0-2h5V4a1 1 0 0 1 1-1Z"/>
+  </svg>`,d=({variant:a,size:t,block:e,icon:r,disabled:l})=>c(`
+<button class="${u("button",o("button",a),o("button",t),e&&"button--block")}" type="button"${p("disabled",l)}>
+  ${r?n:""}
+  Enregistrer
+</button>`);return(a,t)=>{const e=b("ComponentPlayground");return m(),g("div",null,[t[0]||(t[0]=s("",3)),k(e,{controls:i,render:d}),t[1]||(t[1]=s("",13))])}}});export{E as __pageData,q as default};

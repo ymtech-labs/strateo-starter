@@ -1,0 +1,2376 @@
+---
+url: /strateo-starter/guide/why-strateo.md
+---
+# Pourquoi partir de Strateo ?
+
+Un agent de code écrit aujourd'hui du CSS correct sans aucun starter. La question n'est donc pas « peut-on
+s'en passer ? », mais « que se passe-t-il au bout de dix sessions, de trois agents et de deux personnes ? ».
+Cette page compare honnêtement les deux points de départ, avec un agent dans les deux cas, et dit aussi
+quand Strateo n'apporte rien.
+
+## Le même projet, deux points de départ
+
+### Sans rien
+
+On ouvre un dépôt vide et on demande à un agent une page avec un en-tête, des cartes et un formulaire.
+
+Ce qui fonctionne bien : l'agent écrit du CSS moderne et valide, il connaît BEM, et il crée même des
+custom properties si on le lui demande. Le premier résultat est souvent propre.
+
+Ce qui dérive, session après session :
+
+* **Les noms changent.** `--primary` dans une session, `--color-brand` dans la suivante, `$main-color`
+  dans un fichier SCSS ajouté plus tard. Rien n'indique lequel fait foi.
+* **Les échelles se multiplient.** Un espacement de `12px` ici, `0.75rem` là, `spacing(3)` ailleurs. Les
+  breakpoints passent de `768px` à `48em` selon le composant.
+* **Les valeurs en dur passent.** Un `16px` ou un `#333` glissé dans un composant ne casse rien : il
+  reste là jusqu'à ce qu'une personne le remarque en revue, ou jamais.
+* **Les doublons apparaissent.** Deux cartes presque identiques, écrites à deux moments, avec des
+  valeurs légèrement différentes.
+* **Le contexte s'efface.** Les conventions vivent dans le prompt d'une session. La session suivante
+  ne les a plus, sauf à les répéter à chaque fois.
+
+Aucune de ces dérives n'est grave isolément. Ensemble, elles rendent le CSS coûteux à relire et à
+faire évoluer, et chaque correction demande une intervention humaine.
+
+### Avec Strateo
+
+On crée le projet à partir du starter, on adapte les tokens, puis on fait la même demande à l'agent.
+
+* **Les choix sont déjà écrits.** Les tokens existent dans `src/scss/settings/`, avec leurs noms,
+  leurs échelles et leurs breakpoints. L'agent les réutilise au lieu d'en inventer.
+* **Les règles sont lues à chaque session.** [`AGENTS.md`](./coding-agents) est chargé automatiquement
+  par la plupart des agents : où placer un style, comment le nommer, quelle fonction utiliser pour
+  chaque token. Rien à répéter dans le prompt.
+* **Les écarts échouent.** Les [garde-fous Stylelint](./linting) refusent une valeur en dur, un nom hors
+  BEM ou un `@import`, dans `pnpm lint` comme dans la CI. Les fonctions de token (`color(primary)`,
+  `spacing(4)`) font échouer la compilation sur une faute de frappe. L'agent corrige lui-même avant
+  de rendre la main.
+* **Les exemples montrent la forme attendue.** Les composants fournis servent de modèles concrets :
+  un nouveau composant ressemble aux autres.
+
+### En résumé
+
+|                             | Sans rien                                              | Avec Strateo                                          |
+| --------------------------- | ------------------------------------------------------ | ----------------------------------------------------- |
+| Noms et échelles de tokens  | Choisis par chaque session                             | Fixés dans `settings/`, adaptés une fois              |
+| Conventions (couches, BEM)  | À répéter dans chaque prompt                           | Écrites dans `AGENTS.md`, lues à chaque session       |
+| Valeur en dur, nom hors BEM | Détectés en revue, si quelqu'un les voit               | Refusés par `pnpm lint` et par la CI                  |
+| Token mal orthographié      | Une `var()` qui ne résout rien, vue dans le navigateur | Erreur de compilation SCSS                            |
+| Nouveau composant           | Forme libre                                            | Calqué sur des exemples existants                     |
+| Coût de départ              | Nul                                                    | Adapter les tokens et supprimer les exemples inutiles |
+
+## Ce que Strateo coûte
+
+Partir d'un starter n'est pas gratuit. Les limites à connaître :
+
+* **Il faut adopter sa méthode.** BEM, ITCSS et les cascade layers demandent un peu d'apprentissage, et
+  un lint strict refuse des raccourcis qui passeraient ailleurs.
+* **Les modèles le connaissent mal.** Ils ont appris Tailwind ou Bootstrap, pas Strateo. `AGENTS.md`
+  compense ce retard, mais un agent peut encore proposer une solution hors méthode : le lint l'arrête,
+  il ne l'empêche pas.
+* **On hérite de code à trier.** Les composants d'exemple ne conviennent pas à tous les projets : ceux
+  qui ne servent pas sont à supprimer.
+* **Pas de mises à jour automatiques.** Un projet créé à partir du starter s'en détache aussitôt. Une
+  amélioration du starter se reporte à la main, si elle en vaut la peine.
+
+## « Un simple `AGENTS.md` ne suffirait pas ? »
+
+C'est l'objection la plus sérieuse. Un fichier d'instructions écrit à la main donne déjà une bonne
+partie du cadre, et il ne coûte presque rien.
+
+Ce qu'il ne donne pas : des instructions sans vérification restent des conseils. Un agent les suit la
+plupart du temps, et rien ne signale la fois où il ne les suit pas. La valeur de Strateo tient à
+l'ensemble : des tokens réels auxquels les instructions renvoient, des exemples qui montrent la forme
+attendue, et un lint qui rend chaque règle vérifiable. Retirez le lint, et il ne reste effectivement
+qu'un `AGENTS.md`.
+
+## Quand Strateo n'est pas utile
+
+* **Prototype jetable, maquette d'un jour.** Le cadre coûte plus qu'il ne rapporte sur un code destiné
+  à être jeté. Écrivez du CSS libre, ou utilisez Tailwind.
+* **Projet déjà sous Tailwind.** Les deux méthodes s'opposent : mélanger les deux ajoute des règles
+  contradictoires sans bénéfice. Gardez Tailwind et donnez ses conventions à vos agents.
+* **Interface entièrement faite d'une bibliothèque de composants** (MUI, shadcn/ui, Vuetify…). Le style
+  vit déjà dans la bibliothèque et son thème : Strateo n'aurait presque rien à cadrer.
+* **Quelques dizaines de lignes de CSS.** Une page unique ou un outil interne minimal n'a pas besoin de
+  sept couches ITCSS.
+* **Pas de lint dans le flux de travail.** Si personne ne lance `pnpm lint` et que la CI est désactivée,
+  la moitié de la valeur disparaît.
+* **E-mails HTML.** Les clients mail gèrent mal les custom properties et les cascade layers.
+
+Pour la comparaison détaillée avec Tailwind CSS selon le type de projet, voir
+[Philosophie](./philosophy#quel-outil-pour-quel-projet).
+
+## Pour aller plus loin
+
+* [Démarrer](./getting-started) un projet à partir du starter.
+* [Agents de code](./coding-agents) : ce que contient `AGENTS.md` et ce que publie cette documentation.
+* [Garde-fous Stylelint](./linting) : la liste des règles vérifiées.
+
+---
+
+---
+url: /strateo-starter/guide/getting-started.md
+---
+# Démarrer
+
+Strateo CSS ne s'installe pas comme une dépendance : on **crée un projet à partir du starter**, puis tout
+le code appartient au projet. Les tokens, les composants d'exemple et même `AGENTS.md` sont là pour
+être modifiés.
+
+## Prérequis
+
+| Outil                                         | Version                 |
+| --------------------------------------------- | ----------------------- |
+| [Node.js](https://nodejs.org/)                | 22 ou +                 |
+| [pnpm](https://pnpm.io/)                      | 10                      |
+| [Dart Sass](https://sass-lang.com/dart-sass/) | 2 (`@use` / `@forward`) |
+
+`corepack enable` active la bonne version de pnpm depuis Node.js. Dart Sass est installé par
+`pnpm install`.
+
+::: warning SCSS moderne uniquement
+Le starter utilise exclusivement le système de modules (`@use`, `@forward`, `sass:map`…). LibSass,
+`node-sass` et l'API legacy de Sass ne sont pas supportés.
+:::
+
+## 1. Créer le projet
+
+Un projet part du dépôt public [`ymtech-labs/strateo-starter`](https://github.com/ymtech-labs/strateo-starter).
+Il ne contient que ce qui sert au projet : les sources SCSS, `AGENTS.md`, la configuration Stylelint et
+Prettier, et un `package.json` minimal. La documentation et les tests qui maintiennent Strateo n'y
+sont pas.
+
+**En ligne de commande**, avec [degit](https://github.com/Rich-Harris/degit), qui copie les fichiers
+sans l'historique Git :
+
+```sh
+pnpm dlx degit ymtech-labs/strateo-starter mon-projet
+cd mon-projet
+git init
+```
+
+**Depuis GitHub**, le bouton **Use this template** de `strateo-starter` crée un nouveau dépôt avec ces
+mêmes fichiers et un historique vierge.
+
+Dans les deux cas, installez ensuite les dépendances :
+
+```sh
+pnpm install
+```
+
+Puis renommez le projet dans `package.json` et commitez le `pnpm-lock.yaml` créé par l'installation.
+
+## 2. Vérifier que tout est au vert
+
+Avant toute modification, les commandes du projet doivent passer :
+
+```sh
+pnpm lint      # Stylelint + Prettier
+pnpm build     # dist/strateo.css et dist/strateo.min.css
+```
+
+Toutes les commandes sont détaillées dans [Commandes](./commands).
+
+## 3. Les premières étapes
+
+### Adapter les tokens
+
+Les valeurs par défaut sont neutres. Remplacez-les **directement dans `src/scss/settings/`** : cette
+copie appartient au projet, il n'y a rien à surcharger depuis l'extérieur.
+
+| Fichier             | Maps à adapter                                                  |
+| ------------------- | --------------------------------------------------------------- |
+| `_colors.scss`      | `$-default-colors`, `$-default-colors-dark` (thème sombre)      |
+| `_typography.scss`  | Familles, graisses, interlignages, tailles de texte             |
+| `_spacing.scss`     | Échelle d'espacement, pas générés pour les utilitaires          |
+| `_tokens.scss`      | Rayons, ombres, largeurs de conteneur, durées, courbes, z-index |
+| `_breakpoints.scss` | Breakpoints mobile-first                                        |
+| `_config.scss`      | Préfixe optionnel, thème sombre, bornes des tailles fluides     |
+
+Commencez par la couleur `primary` et la typographie : ce sont elles qui donnent l'identité du projet.
+Chaque couleur a besoin d'une valeur claire et d'une valeur sombre, avec un contraste d'au moins
+4,5:1 pour le texte dans les deux thèmes. Le détail est dans [Personnalisation](./customization).
+
+### Relire `AGENTS.md`
+
+[`AGENTS.md`](./coding-agents) est le fichier que vos agents de code liront avant chaque tâche.
+Relisez-le une fois, puis complétez-le avec ce qui est propre au projet : vocabulaire du domaine,
+composants maison, conventions d'équipe. Gardez ses règles de base, que le lint vérifie.
+
+### Supprimer ce qui ne sert pas
+
+Les composants fournis sont des exemples. Pour retirer `accordion`, par exemple, supprimez
+`src/scss/components/_accordion.scss` et sa ligne dans `src/scss/components/_index.scss`.
+
+Supprimez aussi `MIGRATION.md` et la section d'`AGENTS.md` qui y renvoie : ils ne servent qu'à ajouter
+Strateo à un projet existant.
+
+Relancez `pnpm lint` et `pnpm build` après chaque suppression.
+
+## 4. Utiliser le CSS dans l'application
+
+Le starter n'impose aucune chaîne de build, ni aucun framework : il n'existe pas de variante React ou
+Vue, parce que seule la ligne d'import change.
+
+### CSS compilé
+
+Pour un site statique, un thème de CMS ou des templates serveur, `pnpm build` produit un fichier
+autonome à lier dans les pages :
+
+```html
+<link rel="stylesheet" href="/css/strateo.min.css" />
+```
+
+`pnpm dev` le recompile à chaque modification de `src/scss`.
+
+### Avec un bundler
+
+Si l'application vit dans le même dépôt (Vite, React, Vue, Svelte, Astro, Next.js, Nuxt…), installez
+le compilateur Sass du bundler, puis importez le point d'entrée une seule fois, depuis le fichier
+d'entrée de l'application :
+
+```sh
+pnpm add -D sass-embedded
+```
+
+```ts [src/main.ts]
+import './scss/main.scss';
+```
+
+| Outil            | Où importer `main.scss`                                     |
+| ---------------- | ----------------------------------------------------------- |
+| Vite, React, Vue | `src/main.ts` (ou `main.tsx`, `main.js`)                    |
+| Next.js          | `app/layout.tsx` (App Router)                               |
+| Nuxt             | `css: ['~/scss/main.scss']` dans `nuxt.config.ts`           |
+| Astro            | Le layout principal : `import '../scss/main.scss';`         |
+| SvelteKit        | `src/routes/+layout.svelte` : `import '../scss/main.scss';` |
+
+Les composants du projet s'écrivent dans `src/scss/components/` et se déclarent dans son `_index.scss`,
+comme les exemples (voir [`AGENTS.md`](./coding-agents)).
+
+### Dans un projet existant
+
+Pour ajouter Strateo à un projet qui a déjà des styles, suivez
+[`MIGRATION.md`](https://github.com/ymtech-labs/strateo-starter/blob/main/MIGRATION.md), livré avec
+le starter. Il explique quels fichiers copier, comment régler les tokens sur les valeurs du site, comment
+isoler l'ancien CSS dans un layer `legacy`, puis comment le remplacer un composant à la fois, sans casser
+le site entre deux étapes. Si un agent fait la migration, il vous pose ses questions avant de commencer.
+
+Si le projet garde durablement ses propres styles et n'utilise Strateo qu'à côté, copiez depuis
+`strateo-starter` (par exemple avec `pnpm dlx degit ymtech-labs/strateo-starter strateo-tmp`) :
+
+* `src/scss/`, par exemple dans `src/styles/strateo/` ;
+* `stylelint/`, `stylelint.config.js`, et les dépendances Stylelint de `package.json` ;
+* `AGENTS.md`, en adaptant ses chemins.
+
+Déclarez ensuite le dossier parent comme chemin de chargement, pour écrire `@use "strateo/..."` depuis
+n'importe quel fichier :
+
+```ts [vite.config.ts]
+import { fileURLToPath } from 'node:url';
+import { defineConfig } from 'vite';
+
+export default defineConfig({
+  css: {
+    preprocessorOptions: {
+      scss: {
+        loadPaths: [fileURLToPath(new URL('./src/styles', import.meta.url))],
+      },
+    },
+  },
+});
+```
+
+```scss [src/styles/main.scss]
+@use 'strateo/main';
+
+// Les styles du projet, avec les fonctions et mixins du starter.
+@use 'strateo/tools' as *;
+
+.hero {
+  padding-block: spacing(16);
+  color: color(primary);
+}
+```
+
+Sans bundler, le compilateur Sass prend la même option : `sass --load-path=src/styles …`. Si le projet
+garde ses propres styles d'éléments ou n'a besoin que de quelques couches, voir
+[Imports à la carte](./selective-imports).
+
+## Avec ou sans préfixe ?
+
+Les noms du starter (`.card`, `.button`, `.badge`, `--color-primary`…) sont volontairement courts et
+courants. Si la page charge déjà d'autres styles, deux `.card` peuvent s'appliquer au même élément et
+se mélanger. Le préfixe optionnel `$prefix` ajoute un espace de noms à tout le CSS pour l'éviter.
+
+| Votre situation                                                               | Choix            |
+| ----------------------------------------------------------------------------- | ---------------- |
+| Nouveau projet, Strateo est la seule base CSS                                 | **Sans préfixe** |
+| Projet existant migré vers Strateo avec `MIGRATION.md`                        | **Sans préfixe** |
+| Projet existant qui garde son propre CSS, ou une autre librairie (Bootstrap…) | **Avec préfixe** |
+| Thème de CMS (WordPress, Drupal…), widget intégré chez un tiers               | **Avec préfixe** |
+| Micro-frontends qui partagent la même page                                    | **Avec préfixe** |
+
+Pour l'activer, donnez une valeur à `$prefix` dans `src/scss/settings/_config.scss`. Elle doit se
+terminer par un tiret, par exemple `'st-'`.
+
+### Ce qui change
+
+Le préfixe s'ajoute devant chaque classe (objets, composants, utilitaires) et chaque custom property
+publique (tokens et variables des objets) :
+
+| Sans préfixe              | Avec `$prefix: 'st-'`           |
+| ------------------------- | ------------------------------- |
+| `.card`, `.card__title`   | `.st-card`, `.st-card__title`   |
+| `.button--outline`        | `.st-button--outline`           |
+| `.o-grid`, `.o-stack--lg` | `.st-o-grid`, `.st-o-stack--lg` |
+| `.u-mt-4`, `.u-hidden`    | `.st-u-mt-4`, `.st-u-hidden`    |
+| `var(--color-primary)`    | `var(--st-color-primary)`       |
+| `--o-grid-min`            | `--st-o-grid-min`               |
+
+Ne changent pas : les styles des éléments HTML (`h1`, `a`, `input`…), l'attribut `data-theme`, et les
+variables internes des composants (`--button-bg`, `--badge-color`), déjà isolées sur l'élément du
+composant.
+
+Dans le SCSS, rien ne change : les sélecteurs s'écrivent `.#{s.$prefix}card`, et `color(primary)`,
+`spacing(4)` ou `token(radius, md)` renvoient automatiquement la variable préfixée. Seul le HTML
+utilise le nom compilé :
+
+```html
+<article class="st-card st-card--featured st-u-mb-6">
+  <div class="st-card__body st-o-stack">
+    <h3 class="st-card__title">Titre</h3>
+    <a class="st-button st-button--outline" href="#">Lire</a>
+  </div>
+</article>
+```
+
+## Vérifier dans le navigateur
+
+Les tokens sont émis sur `:root`. Dans la console du navigateur :
+
+```js
+getComputedStyle(document.documentElement).getPropertyValue('--spacing-4'); // "1rem" (ou '--st-spacing-4' avec le préfixe)
+```
+
+## Étapes suivantes
+
+* Comprendre [l'architecture](./architecture) et ses cascade layers.
+* Lire les [garde-fous Stylelint](./linting) que le lint applique.
+* Parcourir les [fonctions](../reference/functions) et les [mixins](../reference/mixins).
+
+---
+
+---
+url: /strateo-starter/guide/commands.md
+---
+# Commandes
+
+Un projet créé à partir de `strateo-starter` a les commandes des deux premières sections. Les tests et
+la documentation servent à maintenir Strateo lui-même : ils vivent dans le dépôt de maintenance et ne
+sont pas copiés dans les projets.
+
+```sh
+pnpm install
+```
+
+## Compiler le CSS
+
+| Commande     | Effet                                                                                    |
+| ------------ | ---------------------------------------------------------------------------------------- |
+| `pnpm dev`   | Recompile `dist/strateo.css` à chaque modification de `src/scss`                         |
+| `pnpm build` | Génère `dist/strateo.css` (lisible, avec source map) et `dist/strateo.min.css` (minifié) |
+
+Le dossier `dist/` n'est pas versionné.
+
+## Qualité du code
+
+| Commande               | Effet                                                                      |
+| ---------------------- | -------------------------------------------------------------------------- |
+| `pnpm lint`            | Lance `lint:styles` puis `format:check` : à exécuter avant chaque commit   |
+| `pnpm lint:styles`     | Vérifie le SCSS avec Stylelint (nommage BEM, tokens, ordre des propriétés) |
+| `pnpm lint:styles:fix` | Corrige automatiquement ce que Stylelint sait corriger                     |
+| `pnpm format`          | Formate tous les fichiers avec Prettier                                    |
+| `pnpm format:check`    | Vérifie le formatage sans modifier les fichiers                            |
+
+::: tip Nommage et tokens vérifiés
+Stylelint refuse toute classe qui ne suit pas `block__element--modifier`, avec un préfixe facultatif `o-`
+(objets) ou `u-` (utilitaires), ainsi que les valeurs en dur là où un token existe. Une faute échoue donc
+dès `pnpm lint`. Voir [Garde-fous Stylelint](./linting).
+:::
+
+## Maintenir Strateo
+
+Le dépôt de maintenance contient le starter dans `template/`, et autour de lui les tests, la
+documentation et la CI. Les commandes se lancent à sa racine : `pnpm install` installe l'outillage et
+`template/` ensemble, et `pnpm lint` ou `pnpm build` s'appliquent à `template/`. À chaque push sur
+`main`, le contenu de `template/` est copié dans `strateo-starter`.
+
+### Tests
+
+Les tests tournent avec [Playwright](https://playwright.dev/) sur des pages dédiées, une par
+composant, dans `tests/fixtures/`. Le CSS est compilé depuis `template/src/scss` au lancement : pas besoin de
+`pnpm build` avant.
+
+| Commande                  | Effet                                                                           |
+| ------------------------- | ------------------------------------------------------------------------------- |
+| `pnpm test:install`       | Télécharge Chromium pour Playwright (une fois par version)                      |
+| `pnpm test:a11y`          | Audit axe-core (WCAG 2.2 AA) et comportements clavier, en thème clair et sombre |
+| `pnpm test:visual`        | Compare des captures des composants aux références, dans Docker                 |
+| `pnpm test:visual:update` | Régénère les références après une modification visuelle voulue                  |
+| `pnpm test`               | Lance toutes les suites (c'est ce que fait la CI)                               |
+| `pnpm test:report`        | Ouvre le rapport HTML du dernier lancement (captures, différences, traces)      |
+
+La première fois, et après chaque mise à jour de `@playwright/test`, installez le navigateur utilisé
+par Playwright avec `pnpm test:install`. Sans lui, tous les tests échouent avec « Executable doesn't
+exist ».
+
+#### Accessibilité
+
+`tests/a11y/` vérifie, sur desktop et mobile :
+
+* l'audit **axe-core** aux niveaux WCAG 2.0, 2.1 et 2.2 A et AA (contrastes compris), en clair et en
+  sombre, y compris la modale ouverte et le menu mobile ouvert ;
+* un **focus visible** sur chaque élément atteint avec Tab : contour d'au moins 2px, contrasté à 3:1
+  avec le fond ;
+* la **modale** : focus déplacé dans la fenêtre, page inerte, fermeture par Échap, par le bouton et
+  par un clic sur l'arrière-plan, focus rendu au déclencheur ;
+* le **menu mobile** : ouverture au clavier, liens atteignables, fermeture par Échap ;
+* les **formulaires** : chaque champ a un nom accessible, l'aide et l'erreur sont annoncées.
+
+#### Régression visuelle
+
+`tests/visual/` capture chaque composant (modifiers principaux, thèmes clair et sombre, desktop
+1280px et mobile 390px) ainsi que quelques états : focus clavier, modale ouverte, menu mobile ouvert.
+Les références sont dans `tests/visual/__screenshots__/` et la comparaison se fait au pixel près.
+
+Le rendu des polices varie d'un système à l'autre : les captures sont donc toujours produites et
+comparées dans l'image Docker officielle de Playwright, la même que la CI. `pnpm test:visual` la
+lance pour vous (Docker requis) ; hors Docker et hors CI, la suite visuelle est ignorée.
+
+::: tip Après une modification visuelle voulue
+Lancez `pnpm test:visual:update`, vérifiez les images modifiées dans le diff, puis commitez-les avec
+le changement de SCSS. En cas d'échec en CI, le rapport Playwright (captures attendue, obtenue et
+différence) est disponible dans les artefacts du job.
+:::
+
+Les options de Playwright passent après la commande : `pnpm test:visual --grep modal`.
+
+### Documentation
+
+| Commande            | Effet                                                                      |
+| ------------------- | -------------------------------------------------------------------------- |
+| `pnpm docs:dev`     | Lance ce site en local avec rechargement à chaud (`http://localhost:5173`) |
+| `pnpm docs:build`   | Génère le site statique dans `docs/.vitepress/dist`                        |
+| `pnpm docs:preview` | Sert le site généré, pour le vérifier avant publication                    |
+
+La documentation compile le starter directement depuis `template/src/scss` : les tableaux de tokens et les
+exemples se mettent à jour dès que vous modifiez une valeur, sans étape manuelle.
+
+La CI la publie sur la branche `gh-pages` de `strateo-starter`, servie par GitHub Pages sous
+`/strateo-starter/`. Pour générer le site sous un sous-chemin, définissez `DOCS_BASE` au moment du
+build :
+
+```sh
+DOCS_BASE=/strateo-starter/ pnpm docs:build
+```
+
+---
+
+---
+url: /strateo-starter/guide/linting.md
+---
+# Garde-fous Stylelint
+
+Strateo CSS transforme ses conventions en vérifications [Stylelint](https://stylelint.io/) : un écart
+échoue à `pnpm lint`, qu'il vienne d'une personne ou d'un agent de code. C'est le garde-fou qui rend
+les règles d'[`AGENTS.md`](./coding-agents) vérifiables plutôt que déclaratives.
+
+Les règles communes sont dans `stylelint/index.js`. `stylelint.config.js` les étend et contient ce qui
+est propre au projet : ordre des propriétés, conventions de nommage SCSS, couches autorisées à contenir
+des valeurs brutes.
+
+## Ce qui est vérifié
+
+| Règle                                      | Effet                                                                                                              |
+| ------------------------------------------ | ------------------------------------------------------------------------------------------------------------------ |
+| `selector-class-pattern`                   | Nommage BEM (`block__element--modifier`), préfixe facultatif `o-` ou `u-`, classes d'état `is-*` et `has-*`        |
+| `scale-unlimited/declaration-strict-value` | Un token pour les couleurs, espacements, rayons, ombres, polices, tailles de texte, durées et `z-index`            |
+| `at-rule-disallowed-list`                  | Pas de `@import` SCSS : uniquement `@use` et `@forward`                                                            |
+| `selector-max-id`                          | Aucun sélecteur d'identifiant                                                                                      |
+| `selector-max-compound-selectors`          | Trois sélecteurs composés au plus                                                                                  |
+| `max-nesting-depth`                        | Trois niveaux d'imbrication au plus (hors `@include`, `@media`, `@container`, `@supports`)                         |
+| `declaration-no-important`                 | Avertissement sur `!important`                                                                                     |
+| `stylelint-config-standard-scss`           | Règles CSS et SCSS modernes, sans règles de mise en forme : [Prettier](https://prettier.io/) s'occupe du formatage |
+
+Un token, c'est une variable SCSS, une custom property ou une fonction : `spacing(4)`, `color(primary)`,
+`token(radius, md)`, `var(--spacing-4)`, `calc()`… Les valeurs neutres restent permises : `0`, `auto`,
+`none`, `normal`, `currentcolor`, `transparent` et les mots-clés globaux (`inherit`, `unset`…). Les
+raccourcis sont dépliés : `padding: 0 spacing(4)` passe, `padding: 0 18px` échoue.
+
+```scss
+// ✗ Refusé
+.ProductCard {
+  padding: 18px;
+  border-radius: 9px;
+  background: #f8f8f8;
+}
+
+// ✓ Accepté
+.product-card {
+  padding: spacing(4);
+  border-radius: token(radius, md);
+  background: color(surface);
+
+  &__title {
+    font-weight: token(font-weight, semibold);
+  }
+}
+```
+
+Tout est déjà en place dans un projet créé à partir de Strateo : il n'y a rien à installer.
+
+```sh
+pnpm lint            # Stylelint + Prettier
+pnpm lint:styles:fix # corrige ce que Stylelint sait corriger
+```
+
+## Adapter la configuration
+
+Chaque règle se surcharge dans `stylelint.config.js`. Par exemple, pour autoriser des valeurs brutes
+dans un dossier de styles tiers, ajoutez une entrée à `overrides` :
+
+```js [stylelint.config.js]
+{
+  files: ['src/scss/vendor/**/*.scss'],
+  rules: { 'scale-unlimited/declaration-strict-value': null },
+},
+```
+
+Les couches `settings`, `tools` et `generic` sont déjà exemptées de la règle des tokens : elles
+définissent et émettent les tokens, donc leurs valeurs brutes sont attendues.
+
+Pour une exception ponctuelle, désactivez la règle sur une ligne, avec la raison :
+
+```scss
+code {
+  // Relative au texte qui l'entoure, pas un palier de l'échelle typographique.
+  // stylelint-disable-next-line scale-unlimited/declaration-strict-value
+  font-size: 0.9em;
+}
+```
+
+Une exception ne sert que pour une valeur qui n'est pas une décision de design. Pour une couleur ou un
+espacement manquant, ajoutez plutôt le token dans `src/scss/settings/`.
+
+`stylelint/index.js` exporte aussi `BEM_CLASS_PATTERN` et `TOKEN_PROPERTIES`, pour réutiliser le motif
+de nommage ou la liste des propriétés dans une règle personnalisée.
+
+---
+
+---
+url: /strateo-starter/guide/coding-agents.md
+---
+# Agents de code
+
+Un agent de code produit du CSS en quelques secondes. La difficulté n'est plus d'écrire ce CSS, mais
+de garder un projet cohérent quand plusieurs personnes et plusieurs agents y contribuent. Strateo CSS
+donne à un agent le même cadre qu'à un développeur : des règles écrites, des tokens listés et des
+vérifications automatiques.
+
+Les modèles connaissent bien moins Strateo CSS que Tailwind ou Bootstrap. Le starter compense ce retard
+en leur donnant un contexte explicite, dans le dépôt même, plutôt qu'en comptant sur ce qu'ils ont
+appris.
+
+## `AGENTS.md`, livré avec le starter
+
+[`AGENTS.md`](https://agents.md/) est un format ouvert, lu automatiquement par la plupart des agents de
+code avant qu'ils ne travaillent dans un dépôt. Celui de Strateo fait partie des fichiers du starter :
+un projet créé à partir de `strateo-starter` guide donc ses agents dès le premier jour. Il est écrit pour
+le projet, pas pour la maintenance de Strateo. Il leur indique :
+
+* quoi lire avant d'écrire : les tokens de `settings/`, puis un composant d'exemple ;
+* dans quelle couche ITCSS placer chaque style, et comment créer et déclarer un composant ;
+* le nommage BEM, le préfixe configurable et les classes d'état ;
+* les fonctions à utiliser pour chaque token (`color()`, `spacing()`, `token()`…) et quoi faire
+  quand une valeur manque ;
+* quand un modifier, un objet ou un utilitaire est le bon choix ;
+* de lancer `pnpm lint:styles` et `pnpm format:check`, et de corriger chaque erreur avant de terminer.
+
+Comme les composants, ce fichier appartient au projet : complétez-le avec ce qui lui est propre (noms
+de domaine, composants maison, conventions d'équipe), en gardant ses règles de base.
+
+La dernière consigne est la plus importante. Les [garde-fous Stylelint](./linting) rendent les autres
+vérifiables : un agent qui lance le lint corrige lui-même ses écarts, sans relecture humaine pour chaque
+valeur en dur.
+
+## `MIGRATION.md`, pour un projet existant
+
+Un second fichier, [`MIGRATION.md`](https://github.com/ymtech-labs/strateo-starter/blob/main/MIGRATION.md),
+décrit l'ajout de Strateo à un projet qui a déjà des styles. L'agent lit d'abord le projet, vous pose ses
+questions en une fois et attend vos réponses avant de modifier un fichier. Il règle ensuite les tokens
+sur les valeurs du site, isole l'ancien CSS dans un layer `legacy` et migre les composants un par un. Il est séparé
+d'`AGENTS.md` parce qu'il ne sert qu'une fois : un agent n'a pas à le lire à chaque tâche. Un nouveau
+projet peut le supprimer.
+
+## Documentation lisible par les machines
+
+Pour un agent qui cherche une information hors du dépôt, ce site publie aussi :
+
+| Ressource        | Contenu                                                            |
+| ---------------- | ------------------------------------------------------------------ |
+| `/llms.txt`      | Résumé du starter et liens vers la version Markdown de chaque page |
+| `/llms-full.txt` | Toute la documentation en un seul fichier Markdown                 |
+| `/<page>.md`     | Version Markdown d'une page, par exemple `/guide/philosophy.md`    |
+| `/tokens.json`   | Tous les tokens par défaut : custom property, appel SCSS et valeur |
+
+Ces fichiers sont générés à chaque build de la documentation à partir des pages et du SCSS compilé :
+ils ne divergent jamais du code. Dans un projet, les valeurs qui font foi restent celles de
+`src/scss/settings/`, que le projet a pu modifier.
+
+## Ce que Strateo CSS ne fait pas
+
+Strateo CSS ne fournit ni CLI de vérification ni serveur MCP. Stylelint couvre déjà l'essentiel des
+vérifications, et `AGENTS.md` suffit comme contexte. Ces outils ne viendront que si un besoin réel
+apparaît à l'usage.
+
+---
+
+---
+url: /strateo-starter/guide/philosophy.md
+---
+# Philosophie
+
+> **BEM d'abord, ITCSS pour structurer, SCSS pour mutualiser, utilitaires avec parcimonie.**
+
+Strateo CSS est un **starter** : un point de départ pour écrire son propre CSS de façon structurée,
+que ce CSS soit écrit par une personne ou par un agent de code. Ce n'est ni une bibliothèque à installer
+ni une boîte de classes à assembler dans le HTML. Cette page présente ce choix et le compare à l'approche utility-first de
+[Tailwind CSS](https://tailwindcss.com/). Le but n'est pas de désigner un gagnant : chaque point donne
+les avantages **et** les limites des deux approches, et le [tableau final](#quel-outil-pour-quel-projet)
+recommande l'une ou l'autre selon le projet.
+
+## Pensé pour les agents de code
+
+C'est le fil conducteur du starter. Sa valeur tient moins au code qu'il évite d'écrire qu'aux règles
+qu'il permet de faire respecter : chaque style a une couche, chaque classe suit BEM, chaque valeur vient
+d'un token.
+
+Ce cadre compte davantage quand une partie du CSS est générée par des agents de code. Produire du CSS ne
+coûte presque plus rien ; le garder cohérent, si. Sans cadre, deux agents créent deux cartes presque
+identiques avec des valeurs légèrement différentes. Avec Strateo CSS, ils partent des mêmes tokens et
+des mêmes conventions, que `AGENTS.md` leur décrit, et les [garde-fous Stylelint](./linting) refusent
+une valeur en dur ou un nom hors BEM.
+
+Les quatre principes ci-dessous ne sont donc pas seulement des préférences de style : ce sont des règles
+assez simples pour être écrites dans un fichier, lues par un agent et vérifiées par un lint.
+
+La limite est réelle : les modèles connaissent bien mieux Tailwind que Strateo CSS. Le starter la
+compense en donnant ses règles explicitement, dans le dépôt et dans une documentation lisible par les
+machines (`llms.txt`, catalogue de tokens en JSON). Voir [Agents de code](./coding-agents), et
+[Pourquoi partir de Strateo ?](./why-strateo) pour la comparaison avec un projet qui part de rien.
+
+## Les quatre principes
+
+1. **BEM d'abord.** Une interface se construit avec des composants nommés (`.card`, `.card__title`,
+   `.card--featured`) qui encapsulent leurs styles. Une variante récurrente devient un modifier.
+2. **ITCSS pour structurer.** Les styles sont rangés par portée et par spécificité, de `settings` à
+   `utilities`, et placés dans des cascade layers natives. Voir [Architecture](./architecture).
+3. **SCSS pour mutualiser.** Tokens, maps, fonctions et mixins évitent de répéter les valeurs, et
+   vérifient à la compilation qu'un token existe.
+4. **Utilitaires avec parcimonie.** Quelques classes `u-` pour un ajustement ponctuel, jamais pour
+   reconstruire un composant.
+
+## Ce qui distingue Strateo CSS
+
+Deux points font la différence en pratique. Ils sont formulés ici avec leurs nuances.
+
+**Un style de composants portable.** Tailwind fonctionne lui aussi avec n'importe quel framework, ou
+sans framework. Ce qui devient dépendant d'un framework, c'est le design system construit avec lui : la
+réutilisation vit dans des composants React ou Vue, et le style est écrit dans leur JSX ou leur template.
+Avec Strateo CSS, **le style des composants lui-même** (`.card`, `.button--outline`) est du CSS
+autonome : il se réutilise tel quel dans un projet React, un thème WordPress, un site Astro ou une page
+HTML, sans réécriture.
+
+**Un DOM lisible.** Un nom de classe BEM dit l'intention de l'élément (`card card--featured`) plutôt que
+la liste de ses propriétés, ce qui facilite la lecture du HTML et le débogage dans les outils de
+développement. C'est en partie une question de préférence : les partisans de Tailwind trouvent plus clair
+de voir le style directement dans le balisage, et cet argument se défend tout autant.
+
+## Vue d'ensemble
+
+|                  | Strateo CSS                                    | Tailwind CSS                                                              |
+| ---------------- | ---------------------------------------------- | ------------------------------------------------------------------------- |
+| Unité de travail | Le composant BEM, écrit en SCSS                | La classe utilitaire, composée dans le HTML                               |
+| Où vit le style  | Dans les feuilles de style                     | Dans les attributs `class` du balisage                                    |
+| Poids du CSS     | Socle fixe, puis grandit avec chaque composant | Généré à la demande, grandit avec le nombre d'utilitaires distincts       |
+| Design tokens    | Maps SCSS, émises en custom properties         | Variables de thème (`@theme`), émises en custom properties                |
+| Réutilisation    | Un composant = un nom de classe                | Un composant du framework JS, ou `@apply`                                 |
+| Outillage requis | Un compilateur Sass                            | Le moteur Tailwind dans la chaîne de build                                |
+| Écosystème       | Personnel, à documenter et maintenir soi-même  | Très large : documentation, plugins, kits de composants, outils d'éditeur |
+| À apprendre      | BEM, ITCSS, SCSS, et nommer les choses         | Le vocabulaire des utilitaires et des variantes (`hover:`, `md:`…)        |
+
+## Les points de comparaison
+
+### Poids du CSS
+
+**Strateo CSS.** Le socle complet pèse environ 20 Ko minifié, 4,5 Ko après gzip (mesuré sur la
+version 0.1). Ce n'est qu'un point de départ : **chaque composant ajouté par le projet ajoute son propre
+CSS**, donc le poids augmente avec la taille du design system. Plusieurs leviers limitent cette
+croissance :
+
+* la compression (gzip, brotli) est très efficace sur du CSS BEM, qui répète beaucoup les mêmes motifs ;
+* les objets (`o-stack`, `o-grid`, `o-container`) et les tokens évitent de réécrire la mise en page et les
+  valeurs dans chaque composant ;
+* les [imports à la carte](./selective-imports) et le découpage par page ne chargent que ce qui sert ;
+* un fichier CSS stable reste en cache entre les pages et les visites.
+
+Aucun chiffre ne remplace une mesure sur le projet réel : l'ordre de grandeur dépend surtout de la
+discipline de l'équipe (réutiliser objets et tokens plutôt que dupliquer).
+
+**Tailwind CSS.** Le moteur analyse les sources et n'émet que les classes utilisées. Comme les mêmes
+utilitaires reviennent partout, **le CSS tend à plafonner** quand le projet grandit ; la documentation de
+Tailwind indique que la plupart des projets envoient moins de 10 Ko de CSS compressé. En contrepartie, le
+poids se déplace en partie dans le **HTML**, plus long, qui est souvent moins mis en cache que le CSS
+(mais se compresse bien lui aussi).
+
+**En résumé :** sur un gros design system, Tailwind produit généralement un CSS plus léger. Strateo CSS
+reste raisonnable si l'on mutualise, mais il faut le surveiller.
+
+### Où vit le style et lisibilité du HTML
+
+**Strateo CSS.** Le HTML décrit **ce qu'est** un élément, la feuille de style **à quoi il ressemble** :
+
+```html
+<article class="card card--featured">
+  <h2 class="card__title">Titre</h2>
+</article>
+```
+
+Le DOM est lisible dans les outils de développement et le balisage reste stable quand le style change.
+Limites : il faut nommer chaque bloc et élément, naviguer entre le HTML et le SCSS, et du CSS mort peut
+s'accumuler si l'on supprime un composant sans supprimer ses styles.
+
+**Tailwind CSS.** Le style est visible là où il s'applique : pas de nom à inventer, pas de fichier à
+ouvrir, et supprimer un élément supprime son style, donc pas de CSS mort. Limites : les listes de
+classes deviennent longues, se relisent moins bien en revue de code et dans le DOM, et décrivent
+l'apparence plutôt que le rôle de l'élément.
+
+### « Avec React, un composant Tailwind se modifie aussi à un seul endroit »
+
+C'est vrai. Dans une application React, Vue ou Svelte, le composant JavaScript isole déjà le balisage et
+ses classes : changer toutes les cartes d'un design system se fait dans `Card.tsx`, une seule fois.
+L'argument du « style à un seul endroit » ne départage donc pas les deux approches dans ce contexte.
+
+Les différences qui restent :
+
+* **Indépendance vis-à-vis du framework.** Le même `.card` fonctionne avec React, Vue, Astro, Twig,
+  WordPress ou du HTML pur. Un design system en composants React + Tailwind reste lié à React. Les
+  classes Tailwind sont elles aussi portables, mais la réutilisation, elle, vit dans les composants JS.
+* **Séparation des rôles.** Avec Strateo CSS, un changement visuel produit un diff dans le SCSS sans
+  toucher à la logique. Avec Tailwind, structure et apparence évoluent dans le même fichier, ce que
+  beaucoup d'équipes considèrent justement comme un avantage (tout est au même endroit).
+* **Variantes.** Strateo CSS exprime une variante par un modifier qui ajuste des custom properties, sans
+  JavaScript. Avec Tailwind, les variantes passent souvent par des classes conditionnelles assemblées en
+  JavaScript (`clsx`, `cva`), outillage bien rodé mais supplémentaire. Tailwind v4 expose lui aussi ses
+  tokens en custom properties : la différence porte sur les variantes de composant, pas sur les tokens.
+
+### Tokens et thèmes
+
+Les deux approches émettent leurs tokens en custom properties, ce qui permet un thème à l'exécution
+(mode sombre, thème par section). Strateo CSS ajoute une vérification à la compilation : `token(radius,
+xxl)` fait échouer le build si le token n'existe pas. Tailwind offre l'équivalent côté éditeur
+(autocomplétion, avertissements de l'extension officielle) plutôt qu'à la compilation.
+
+### Outillage, écosystème et maintenance
+
+**Strateo CSS** ne demande qu'un compilateur Sass, sans moteur de génération dans la chaîne de build.
+En contrepartie, c'est un starter personnel : pas de communauté, pas de kits de composants tout
+faits, pas de plugin d'éditeur dédié. La documentation, les mises à jour et la formation des nouveaux
+arrivants reposent sur le projet lui-même.
+
+**Tailwind CSS** dispose d'un écosystème très large et d'une documentation de référence, ce qui facilite
+le recrutement et l'intégration de nouveaux développeurs. En contrepartie, le projet dépend d'un outil
+tiers dont les versions majeures peuvent demander une migration.
+
+### Courbe d'apprentissage
+
+BEM et ITCSS demandent de la rigueur : bien découper les blocs, choisir la bonne couche, résister à la
+tentation d'un sélecteur trop spécifique. Les règles Stylelint du projet aident, mais ne remplacent pas
+la revue. Tailwind se prend en main vite pour qui connaît CSS, mais son vocabulaire et ses variantes
+représentent aussi un apprentissage, et un code Tailwind mal factorisé en composants devient vite
+répétitif.
+
+## Quel outil pour quel projet ?
+
+| Type de projet                                            | Recommandation                    | Pourquoi                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| --------------------------------------------------------- | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Site vitrine, landing page                                | Les deux conviennent              | Peu de composants : le poids n'est pas un enjeu. Choisir selon les habitudes de l'équipe.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| CMS ou templates serveur (WordPress, Twig, Blade…)        | **Strateo CSS**                   | Pas de composants JS pour factoriser les classes : des classes sémantiques évitent de dupliquer de longues listes d'utilitaires dans les templates.                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| HTML produit par des rédacteurs ou un éditeur riche       | **Strateo CSS**                   | Le style doit s'appliquer à un balisage simple que l'on ne contrôle pas classe par classe.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| Application SPA en React, Vue ou Svelte                   | **Tailwind CSS**, en général      | Les composants JS portent déjà la réutilisation, et l'écosystème (kits, `cva`) y est très mature.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| Design system partagé entre plusieurs frameworks          | **Strateo CSS**                   | Un CSS indépendant de tout framework se réutilise tel quel en React, Vue, PHP ou HTML pur.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| Équipe déjà formée à Tailwind                             | **Tailwind CSS**                  | Le coût du changement dépasse rarement le bénéfice, sauf besoin couvert par une autre ligne (CMS, multi-frameworks).                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| Équipe à l'aise avec CSS, SCSS et BEM                     | **Strateo CSS**                   | L'équipe exploite directement ses compétences, sans couche d'abstraction supplémentaire.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| Prototypage rapide, MVP                                   | **Tailwind CSS**                  | On itère sur le style sans quitter le balisage ni nommer les choses.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| Projet long terme, plusieurs équipes                      | Selon le contexte                 | Strateo CSS si le design system doit survivre aux changements de framework ; Tailwind si l'enjeu principal est de recruter et d'intégrer vite.                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| Très grand design system, poids du CSS critique           | **Tailwind CSS**, en général      | Son CSS plafonne, alors que celui de Strateo CSS grandit avec chaque composant.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| Micro-frontends (plusieurs équipes, plusieurs frameworks) | **Strateo CSS**, avec précautions | Architecture surtout pertinente dans les grandes organisations. Le shell charge un seul CSS partagé, les tokens en variables CSS thèment toutes les équipes et les layers laissent chaque équipe surcharger sans conflit de spécificité. Avec Tailwind, chaque micro-frontend compile souvent son propre CSS (doublons, preflights concurrents), sauf build partagé ou option `prefix`. Précautions : une seule version de Strateo pilotée par le shell, CSS à injecter dans chaque shadow root (les variables CSS, elles, le traversent), et le préfixe `$prefix` contre les collisions de noms. |
+| E-mails HTML                                              | Aucun des deux tel quel           | Les clients mail gèrent mal les custom properties et les cascade layers : il faut un outil dédié qui inline le CSS.                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| Projet sans chaîne de build JavaScript                    | **Strateo CSS**, de peu           | Un compilateur Sass suffit, voire le CSS compilé seul. Tailwind fonctionne aussi avec sa CLI autonome, en scannant les templates.                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+
+## Les utilitaires dans Strateo CSS
+
+Les classes `u-` existent pour les cas où écrire un modifier serait disproportionné :
+
+```html
+<!-- Un espacement en plus, sur une seule page -->
+<section class="card u-mt-8">…</section>
+```
+
+Dès qu'une même combinaison revient, elle appartient au composant. Le jeu d'utilitaires reste
+volontairement petit (espacements, visibilité, quelques helpers). Il n'a pas de préfixes d'état ou de
+breakpoint (`hover:`, `md:`…) : seuls deux helpers de visibilité dépendent de la largeur d'écran.
+
+::: info Pourquoi « Strateo » ?
+Le nom vient de *strate*, une couche. Il rappelle l'empilement des couches ITCSS et des cascade layers
+natives sur lesquelles repose le starter. Le suffixe *-eo* en fait un nom court et facile à retenir.
+:::
+
+Pour les évolutions envisagées, voir la [feuille de route](/roadmap) : une vision
+indicative, sans engagement.
+
+---
+
+---
+url: /strateo-starter/guide/architecture.md
+---
+# Architecture
+
+Strateo CSS suit une philosophie simple : **BEM d'abord, ITCSS pour structurer, SCSS pour mutualiser,
+utilitaires avec parcimonie** (voir [Philosophie](./philosophy)).
+
+## Les couches ITCSS
+
+Les fichiers sont rangés de la portée la plus large et la spécificité la plus faible vers la plus étroite.
+
+| Couche       | Contenu                                    | Convention                | CSS généré |
+| ------------ | ------------------------------------------ | ------------------------- | ---------- |
+| `settings`   | Design tokens et maps de configuration     | Variables SCSS `!default` | Non        |
+| `tools`      | Fonctions et mixins                        | SCSS                      | Non        |
+| `generic`    | Reset, box-sizing, custom properties       | `:root`, `*`              | Oui        |
+| `elements`   | Éléments HTML nus                          | `h1`, `a`, `img`…         | Oui        |
+| `objects`    | Structures de mise en page sans décoration | Préfixe `o-`              | Oui        |
+| `components` | Composants d'interface                     | BEM, sans préfixe         | Oui        |
+| `utilities`  | Ajustements ponctuels                      | Préfixe `u-`              | Oui        |
+
+```text
+src/scss/
+├── settings/    tokens et maps de configuration
+├── tools/       fonctions et mixins
+├── generic/     reset, box-sizing, custom properties sur :root
+├── elements/    éléments HTML
+├── objects/     objets de layout (o-container, o-grid, o-stack)
+├── components/  composants BEM
+├── utilities/   utilitaires u-
+├── _layers.scss ordre des cascade layers
+└── main.scss    point d'entrée complet
+```
+
+## Cascade layers
+
+Les couches qui génèrent du CSS sont placées dans des [cascade layers](https://developer.mozilla.org/fr/docs/Web/CSS/@layer)
+natives, déclarées dans l'ordre ITCSS :
+
+```css
+@layer generic, elements, objects, components, utilities;
+```
+
+Deux conséquences pratiques :
+
+1. Un utilitaire passe toujours devant un composant, quelle que soit la spécificité des sélecteurs.
+2. **Le CSS de votre projet, écrit hors de toute layer, passe devant tout le starter.** Pour surcharger
+   un composant, il suffit d'écrire la règle : pas besoin d'augmenter la spécificité ni d'utiliser
+   `!important`.
+
+```scss
+@use 'strateo/main';
+
+// Hors layer : gagne sur `.button` défini dans la layer components.
+.button {
+  text-transform: uppercase;
+}
+```
+
+## Conventions de nommage
+
+| Type       | Exemple                                  | Règle                             |
+| ---------- | ---------------------------------------- | --------------------------------- |
+| Block      | `.card`                                  | Un composant autonome             |
+| Element    | `.card__title`                           | Une partie du bloc, `__`          |
+| Modifier   | `.card--featured`, `.card__title--large` | Une variante, `--`                |
+| Objet      | `.o-container`                           | Layout générique, préfixe `o-`    |
+| Utilitaire | `.u-mt-4`                                | Ajustement ponctuel, préfixe `u-` |
+| État       | `.is-open`, `.has-error`                 | État piloté par JavaScript        |
+
+```html
+<article class="card card--featured">
+  <h2 class="card__title">Titre</h2>
+  <p class="card__body">Contenu</p>
+</article>
+```
+
+Ces règles sont vérifiées par Stylelint : `pnpm lint` échoue sur un nom de classe non conforme.
+
+## Quand utiliser un utilitaire ?
+
+Un utilitaire sert à un ajustement ponctuel dans un contexte précis, par exemple un espacement
+supplémentaire au-dessus d'un bloc sur une seule page. Dès qu'une même combinaison revient, elle
+appartient au composant, sous forme d'élément ou de modifier BEM.
+
+```html
+<!-- Oui : ajustement ponctuel -->
+<section class="card u-mt-8">…</section>
+
+<!-- Non : le composant est reconstruit avec des utilitaires -->
+<section class="u-p-4 u-rounded-md u-shadow-md u-bg-surface">…</section>
+```
+
+---
+
+---
+url: /strateo-starter/guide/customization.md
+---
+# Personnalisation
+
+Le starter est neutre : sa palette et ses échelles sont des valeurs de départ, à remplacer pour chaque
+projet. Deux niveaux de personnalisation existent.
+
+| Niveau          | Quand ?                                                      | Comment                           |
+| --------------- | ------------------------------------------------------------ | --------------------------------- |
+| **Compilation** | Identité du projet, échelles, breakpoints                    | Maps SCSS de `src/scss/settings/` |
+| **Exécution**   | Thème par section, réglage dynamique, préférence utilisateur | Custom properties CSS             |
+
+## Configurer les settings
+
+Dans un projet créé à partir du starter, **modifiez directement les valeurs par défaut** de
+`src/scss/settings/` : `$-default-colors` dans `_colors.scss`, `$-default-spacing` dans `_spacing.scss`,
+et ainsi de suite. Cette copie appartient au projet, et c'est là que vos agents de code iront lire les
+tokens. Par exemple, pour la couleur principale (extrait, les autres rôles restent dans la map) :
+
+```scss [src/scss/settings/_colors.scss]
+$-default-colors: (
+  primary: #0f766e,
+  primary-contrast: #fff,
+);
+```
+
+### Depuis un autre projet
+
+Quand les sources sont copiées dans un projet existant (voir
+[Démarrer](./getting-started#dans-un-projet-existant)), on peut aussi les laisser intactes et les
+configurer de l'extérieur. Chargez `strateo/settings` avec vos valeurs **avant** `strateo/main`. Les
+maps sont fusionnées avec les valeurs par défaut : vous ne déclarez que ce qui change.
+
+```scss
+@use 'strateo/settings' with (
+  $colors: (
+    primary: #0f766e,
+    primary-contrast: #fff,
+  ),
+  $colors-dark: (
+    primary: #5eead4,
+    primary-contrast: #042f2e,
+  ),
+  $spacing: (
+    24: 6rem,
+  ),
+  $breakpoints: (
+    '2xl': 96em,
+  ),
+  $enable-dark-theme: true
+);
+@use 'strateo/main';
+```
+
+Les exemples suivants utilisent cette syntaxe ; dans le starter, reportez les mêmes valeurs dans les
+maps de `settings/`.
+
+::: warning Ordre de chargement
+Le compilateur Sass n'accepte la configuration d'un module qu'au premier chargement. Le
+`@use … with` doit donc être le premier chargement de `strateo/settings` dans la compilation, avant
+`strateo/main` et avant tout fichier qui utilise `strateo/tools`.
+:::
+
+### Variables disponibles
+
+| Variable                 | Type   | Défaut                | Rôle                                                            |
+| ------------------------ | ------ | --------------------- | --------------------------------------------------------------- |
+| `$colors`                | Map    |                       | Rôles de couleur du thème clair (`primary`, `text`, `surface`…) |
+| `$colors-dark`           | Map    |                       | Valeurs sombres des rôles qui changent                          |
+| `$spacing`               | Map    |                       | Échelle d'espacement, base 4px (`4` = `1rem`)                   |
+| `$utility-spacing-steps` | List   | `(0, 2, 4, 6, 8, 12)` | Paliers d'espacement des utilitaires `u-`                       |
+| `$radii`                 | Map    |                       | Rayons de bordure                                               |
+| `$shadows`               | Map    |                       | Ombres                                                          |
+| `$font-families`         | Map    |                       | Piles de polices `base`, `heading`, `mono`                      |
+| `$font-sizes`            | Map    |                       | Échelle typographique, paires `(min, max)` en px                |
+| `$font-weights`          | Map    |                       | Graisses                                                        |
+| `$line-heights`          | Map    |                       | Interlignages                                                   |
+| `$containers`            | Map    |                       | Largeurs maximales des conteneurs                               |
+| `$durations`             | Map    |                       | Durées de transition                                            |
+| `$easings`               | Map    |                       | Courbes d'accélération                                          |
+| `$z-indexes`             | Map    |                       | Couches de z-index nommées                                      |
+| `$breakpoints`           | Map    |                       | Breakpoints viewport, mobile-first                              |
+| `$container-breakpoints` | Map    |                       | Breakpoints des container queries                               |
+| `$root-font-size`        | Number | `16px`                | Base de conversion de `rem()`                                   |
+| `$fluid-min-viewport`    | Number | `320px`               | Début de l'interpolation de `fluid()`                           |
+| `$fluid-max-viewport`    | Number | `1280px`              | Fin de l'interpolation de `fluid()`                             |
+| `$enable-dark-theme`     | Bool   | `true`                | Émet les couleurs sombres avec `light-dark()`                   |
+
+Les valeurs par défaut de chaque map sont listées dans [Design tokens](../reference/tokens).
+
+### Tailles de texte fluides
+
+Chaque taille est une paire `(min, max)` en pixels. Deux valeurs égales donnent une taille fixe, deux
+valeurs différentes une taille fluide entre `$fluid-min-viewport` et `$fluid-max-viewport`.
+
+```scss
+@use 'strateo/settings' with (
+  $font-sizes: (
+    '5xl': (
+      48px,
+      80px,
+    ),
+    // clamp() de 3rem à 5rem
+    'caption': (
+      13px,
+      13px,
+    ),
+    // 0.8125rem fixe
+  )
+);
+```
+
+## Thème sombre
+
+Avec `$enable-dark-theme: true` (par défaut), chaque couleur qui possède une valeur sombre est émise avec
+[`light-dark()`](https://developer.mozilla.org/fr/docs/Web/CSS/color_value/light-dark) :
+
+```css
+--color-primary: light-dark(oklch(50% 0.13 255deg), oklch(72% 0.12 255deg));
+```
+
+Le thème suit les préférences du système. L'attribut `data-theme` le force sur n'importe quel sous-arbre :
+
+```html demo
+<div style="display: flex; gap: var(--spacing-4)">
+  <div
+    data-theme="light"
+    style="flex: 1; padding: var(--spacing-4); border-radius: var(--radius-md); background: var(--color-surface); color: var(--color-text)"
+  >
+    <strong style="color: var(--color-primary)">data-theme="light"</strong>
+    <p style="margin: var(--spacing-2) 0 0; color: var(--color-text-muted)">Toujours clair.</p>
+  </div>
+  <div
+    data-theme="dark"
+    style="flex: 1; padding: var(--spacing-4); border-radius: var(--radius-md); background: var(--color-surface); color: var(--color-text)"
+  >
+    <strong style="color: var(--color-primary)">data-theme="dark"</strong>
+    <p style="margin: var(--spacing-2) 0 0; color: var(--color-text-muted)">Toujours sombre.</p>
+  </div>
+</div>
+```
+
+Pour un projet uniquement clair, désactivez-le :
+
+```scss
+@use 'strateo/settings' with (
+  $enable-dark-theme: false
+);
+```
+
+## Surcharger à l'exécution
+
+Les tokens étant des custom properties, une valeur peut être modifiée pour une section, sans
+recompiler :
+
+```html demo
+<div style="display: grid; gap: var(--spacing-3)">
+  <p
+    style="margin: 0; padding: var(--spacing-3); border-radius: var(--radius-md); background: var(--color-primary); color: var(--color-primary-contrast)"
+  >
+    Couleur primaire par défaut
+  </p>
+  <div style="--color-primary: oklch(55% 0.15 150deg)">
+    <p
+      style="margin: 0; padding: var(--spacing-3); border-radius: var(--radius-md); background: var(--color-primary); color: var(--color-primary-contrast)"
+    >
+      Couleur primaire surchargée sur cette section
+    </p>
+  </div>
+</div>
+```
+
+```css
+/* Dans votre CSS */
+.promo {
+  --color-primary: oklch(55% 0.15 150deg);
+}
+```
+
+::: tip Compilation ou exécution ?
+Utilisez la configuration SCSS pour l'identité du projet : les valeurs sont vérifiées à la compilation.
+Réservez la surcharge des custom properties aux variations locales ou dynamiques.
+:::
+
+---
+
+---
+url: /strateo-starter/guide/selective-imports.md
+---
+# Imports à la carte
+
+`@use "strateo/main"` charge tout le starter, ce qui convient à la plupart des projets (environ 20 Ko
+minifié, 4,5 Ko après gzip). Quand un projet n'a besoin que d'une partie, vous pouvez charger
+**uniquement certaines couches, voire certains composants**, sans rien perdre de l'ordre de la cascade.
+
+::: info Dans un projet créé à partir du starter
+Le code appartient au projet : pour retirer un composant, le plus simple est de le supprimer (voir
+[Démarrer](./getting-started#supprimer-ce-qui-ne-sert-pas)). Cette page sert surtout quand les sources
+sont copiées dans un projet existant, ou quand plusieurs points d'entrée (une feuille par page, par
+exemple) chargent des parties différentes.
+:::
+
+::: tip Pourquoi c'est simple ici
+Strateo CSS ne génère pas de classes à la demande : chaque fichier produit un CSS fixe et connu. Choisir
+ce que l'on charge revient donc à choisir des fichiers. Voir [Philosophie](./philosophy).
+:::
+
+## Configurer les tokens une seule fois
+
+Avant de choisir quoi charger, centralisez la configuration dans un fichier dédié. Il expose les settings
+configurés et les outils SCSS, et chaque fichier du projet l'utilise.
+
+```scss [src/styles/_theme.scss]
+@forward 'strateo/settings' with (
+  $colors: (
+    primary: #0f766e,
+  ),
+  $colors-dark: (
+    primary: #5eead4,
+  ),
+  $spacing: (
+    24: 6rem,
+  )
+);
+@forward 'strateo/tools';
+```
+
+```scss [src/styles/main.scss]
+@use 'theme'; // la configuration, toujours en premier
+@use 'strateo/main'; // ou une sélection, voir plus bas
+```
+
+```scss [src/components/hero.scss]
+@use 'theme' as *; // settings configurés + fonctions et mixins
+
+.hero {
+  padding-block: spacing(24);
+  color: color(primary);
+
+  @include media-up(md) {
+    padding-block: spacing(16);
+  }
+}
+```
+
+Chaque compilation qui commence par `@use "theme"` voit la même configuration. C'est utile avec Vite, où
+chaque fichier `.scss` et chaque bloc `<style lang="scss">` d'un composant est compilé séparément.
+`theme` ne génère aucun CSS : l'utiliser partout n'alourdit pas le résultat.
+
+::: warning Un seul fichier de configuration
+Le compilateur Sass n'accepte la configuration d'un module qu'à son premier chargement. Ne mettez
+`with (…)` que dans `_theme.scss`, et faites de `@use "theme"` le premier chargement de chaque point d'entrée.
+:::
+
+## Charger certaines couches
+
+Chaque couche ITCSS a son point d'entrée :
+
+| Module               | Contenu                                                         | CSS   |
+| -------------------- | --------------------------------------------------------------- | ----- |
+| `strateo/settings`   | Tokens et configuration                                         | Aucun |
+| `strateo/tools`      | Fonctions et mixins                                             | Aucun |
+| `strateo/generic`    | Box-sizing, reset, custom properties des tokens sur `:root`     | Oui   |
+| `strateo/elements`   | Focus clavier, typographie, liens, images, champs de formulaire | Oui   |
+| `strateo/objects`    | `o-container`, `o-stack`, `o-grid`                              | Oui   |
+| `strateo/components` | Tous les composants BEM                                         | Oui   |
+| `strateo/utilities`  | Utilitaires `u-`                                                | Oui   |
+| `strateo/main`       | Tout ce qui précède                                             | Oui   |
+
+Exemple : un projet qui garde ses propres styles d'éléments et n'utilise pas les utilitaires.
+
+```scss
+@use 'theme';
+@use 'strateo/generic';
+@use 'strateo/objects';
+@use 'strateo/components';
+```
+
+Chaque point d'entrée place ses styles dans sa [cascade layer](./architecture#cascade-layers) et déclare
+l'ordre des layers avant tout le reste. L'ordre de vos `@use` n'a donc aucune importance, et un module
+chargé par plusieurs fichiers n'est émis qu'une fois.
+
+## Charger certains composants
+
+Pour ne prendre que quelques composants, chargez leurs fichiers dans la layer `components` avec
+`meta.load-css()` :
+
+```scss
+@use 'sass:meta';
+@use 'theme';
+@use 'strateo/layers'; // ordre des layers
+@use 'strateo/generic'; // tokens : indispensable
+@use 'strateo/objects'; // o-stack, utilisé par la carte
+
+@layer components {
+  @include meta.load-css('strateo/components/button');
+  @include meta.load-css('strateo/components/card');
+}
+```
+
+Ici, la modale, l'accordéon et les autres composants ne sont pas dans le CSS final. Ce même exemple pèse
+environ 9 Ko minifié, contre 20 Ko pour le starter complet.
+
+::: danger Toujours dans une layer
+Sans le bloc `@layer components { … }`, le composant serait émis hors layer et passerait devant les
+utilitaires et les objets. Et contrairement à `@use`, `meta.load-css()` émet le CSS à chaque appel :
+chargez chaque composant une seule fois, dans le point d'entrée.
+:::
+
+Les objets et les utilitaires se chargent de la même façon, dans leur layer :
+
+```scss
+@layer objects {
+  @include meta.load-css('strateo/objects/container');
+}
+
+@layer utilities {
+  @include meta.load-css('strateo/utilities/spacing');
+}
+```
+
+## Dépendances à connaître
+
+| Module                             | A besoin de                                                            |
+| ---------------------------------- | ---------------------------------------------------------------------- |
+| Toute couche qui génère du CSS     | `strateo/generic`, qui émet les custom properties des tokens           |
+| Composants interactifs             | `strateo/elements` pour l'anneau de focus (sinon, celui du navigateur) |
+| `components/form`                  | `strateo/elements` (styles des champs natifs)                          |
+| `components/header`                | `objects/container` et `components/navigation`, dans le HTML d'exemple |
+| `components/card`, `form`, `modal` | `components/button` pour leurs actions, dans le HTML d'exemple         |
+
+Les dépendances « dans le HTML d'exemple » ne cassent pas la compilation : elles concernent seulement le
+balisage proposé dans le commentaire en tête de chaque fichier.
+
+La carte et le formulaire s'appuient aussi sur les objets : chargez `objects/stack` pour les deux, et
+`objects/grid` pour `form__row`. Sans eux, leurs colonnes et leurs rangées ne sont pas mises en page.
+
+---
+
+---
+url: /strateo-starter/components/accordion.md
+---
+# Accordion
+
+Liste de sections repliables, en CSS pur, construite sur les éléments natifs `<details>` et
+`<summary>` : clavier et lecteurs d'écran fonctionnent sans JavaScript.
+
+::: info Exemple à copier et adapter
+Ce composant montre la méthode du starter, ce n'est pas une API stable. Dans un projet, adaptez-le,
+renommez-le ou supprimez-le : son code appartient au projet (voir
+[Démarrer](../guide/getting-started#supprimer-ce-qui-ne-sert-pas)).
+:::
+
+## Anatomie
+
+| Classe                | Rôle                                                 |
+| --------------------- | ---------------------------------------------------- |
+| `.accordion`          | Bloc. Regroupe les sections                          |
+| `.accordion__item`    | Une section, sur `<details>`                         |
+| `.accordion__summary` | Titre cliquable, sur `<summary>`, avec un indicateur |
+| `.accordion__content` | Contenu révélé                                       |
+
+## États
+
+* **Ouvert** : attribut `open` sur `<details>`.
+* **Exclusif** : un même attribut `name` sur plusieurs `<details>` n'en laisse qu'un ouvert à la fois
+  (comportement natif du navigateur).
+* **Animation** : l'ouverture est animée là où `::details-content` est pris en charge, instantanée
+  ailleurs (amélioration progressive).
+
+## Accessibilité
+
+`<details>` et `<summary>` sont annoncés comme un bouton dépliable, ouvrable à la touche Entrée ou
+Espace. Ne remplacez pas `<summary>` par un autre élément.
+
+Import seul : `@include meta.load-css("strateo/components/accordion")` dans `@layer components`.
+
+---
+
+---
+url: /strateo-starter/components/badge.md
+---
+# Badge
+
+Étiquette courte pour un statut, une catégorie ou un compteur.
+
+::: info Exemple à copier et adapter
+Ce composant montre la méthode du starter, ce n'est pas une API stable. Dans un projet, adaptez-le,
+renommez-le ou supprimez-le : son code appartient au projet (voir
+[Démarrer](../guide/getting-started#supprimer-ce-qui-ne-sert-pas)).
+:::
+
+## Anatomie
+
+| Classe   | Rôle                                                  |
+| -------- | ----------------------------------------------------- |
+| `.badge` | Bloc. Sur un élément en ligne (`<span>`, `<strong>`…) |
+
+## Modifiers
+
+| Modifier                                             | Effet                                            |
+| ---------------------------------------------------- | ------------------------------------------------ |
+| `.badge--neutral`                                    | Ton neutre (`text-muted`)                        |
+| `.badge--success`, `--warning`, `--danger`, `--info` | Ton associé au rôle de couleur du même nom       |
+| `.badge--solid`                                      | Fond plein de la couleur du ton, texte contrasté |
+
+Sans modifier de ton, le badge utilise la couleur primaire. Le fond et le texte sont dérivés de la
+couleur du ton avec `color-mix()` : ils restent lisibles en thème clair comme en thème sombre.
+
+## Accessibilité
+
+Un badge qui transmet une information (statut, nombre de notifications) doit rester compréhensible
+sans la couleur : son texte doit suffire, ou être complété par un texte masqué
+(`<span class="u-visually-hidden">notifications non lues</span>`).
+
+## Personnaliser
+
+Le ton est porté par une seule custom property :
+
+```scss
+.badge--premium {
+  --badge-color: oklch(60% 0.15 300deg);
+}
+```
+
+Import seul : `@include meta.load-css("strateo/components/badge")` dans `@layer components` (voir
+[imports à la carte](../guide/selective-imports)).
+
+---
+
+---
+url: /strateo-starter/components/button.md
+---
+# Button
+
+Bouton d'action, utilisable sur un `<button>` ou un lien `<a>`. Les variantes ne modifient que des
+custom properties locales : créer sa propre variante tient en quelques lignes.
+
+::: info Exemple à copier et adapter
+Ce composant montre la méthode du starter, ce n'est pas une API stable. Dans un projet, adaptez-le,
+renommez-le ou supprimez-le : son code appartient au projet (voir
+[Démarrer](../guide/getting-started#supprimer-ce-qui-ne-sert-pas)).
+:::
+
+## Anatomie
+
+| Classe          | Rôle                                                          |
+| --------------- | ------------------------------------------------------------- |
+| `.button`       | Bloc. Sur `<button type="button">` ou `<a href>`              |
+| `.button__icon` | Icône (SVG), dimensionnée à `1.25em`, avant ou après le texte |
+
+## Modifiers
+
+| Modifier             | Effet                                        |
+| -------------------- | -------------------------------------------- |
+| `.button--secondary` | Couleur secondaire                           |
+| `.button--danger`    | Action destructive (couleur `danger`)        |
+| `.button--outline`   | Fond transparent, bordure et texte primaires |
+| `.button--ghost`     | Fond transparent, sans bordure               |
+| `.button--sm`        | Petite taille                                |
+| `.button--lg`        | Grande taille                                |
+| `.button--block`     | Occupe toute la largeur disponible           |
+
+## États
+
+* **Survol** : la couleur de fond est assombrie avec `color-mix()`.
+* **Focus clavier** : anneau de focus visible uniquement au clavier (`:focus-visible`).
+* **Désactivé** : attribut `disabled` sur un `<button>`, ou `aria-disabled="true"` sur un lien.
+
+## Accessibilité
+
+* Utilisez `<button type="button">` pour une action et `<a href>` pour une navigation.
+* Un bouton qui ne contient qu'une icône doit avoir un `aria-label`.
+* Les icônes décoratives portent `aria-hidden="true"`.
+
+## Personnaliser
+
+Chaque variante redéfinit les mêmes custom properties. Pour créer la vôtre :
+
+```scss
+.button--success {
+  --button-fg: #{color(primary-contrast)};
+  --button-bg: #{color(success)};
+}
+```
+
+| Custom property           | Rôle                      |
+| ------------------------- | ------------------------- |
+| `--button-fg`             | Couleur du texte          |
+| `--button-bg`             | Couleur de fond           |
+| `--button-bg-hover`       | Couleur de fond au survol |
+| `--button-border`         | Couleur de bordure        |
+| `--button-padding-block`  | Padding vertical          |
+| `--button-padding-inline` | Padding horizontal        |
+
+Import seul : `@include meta.load-css("strateo/components/button")` dans `@layer components` (voir
+[imports à la carte](../guide/selective-imports)).
+
+---
+
+---
+url: /strateo-starter/components/card.md
+---
+# Card
+
+Conteneur de contenu : média, titre, texte et actions. La carte est une **size container** : ses
+espacements et son titre s'adaptent à la largeur qu'elle reçoit (cellule de grille, barre latérale…),
+pas à celle de l'écran. Changez la largeur de l'aperçu pour le voir.
+
+::: info Exemple à copier et adapter
+Ce composant montre la méthode du starter, ce n'est pas une API stable. Dans un projet, adaptez-le,
+renommez-le ou supprimez-le : son code appartient au projet (voir
+[Démarrer](../guide/getting-started#supprimer-ce-qui-ne-sert-pas)).
+:::
+
+## Anatomie
+
+| Classe          | Rôle                                           |
+| --------------- | ---------------------------------------------- |
+| `.card`         | Bloc. Sur `<article>` pour un contenu autonome |
+| `.card__media`  | Image ou vidéo, recadrée en 16/9               |
+| `.card__body`   | Contenu principal, avec `o-stack`              |
+| `.card__title`  | Titre                                          |
+| `.card__text`   | Texte secondaire                               |
+| `.card__footer` | Actions (boutons, liens)                       |
+
+## Modifiers
+
+| Modifier            | Effet                                                                    |
+| ------------------- | ------------------------------------------------------------------------ |
+| `.card--featured`   | Bordure primaire et ombre                                                |
+| `.card--horizontal` | Média à côté du contenu dès que les deux tiennent à 16rem, empilés sinon |
+
+## Comportement responsive
+
+* **Container query** : à partir de 40rem de large (`container-up(md, card)`), le padding et la taille
+  du titre augmentent.
+* **Disposition horizontale intrinsèque** : `.card--horizontal` utilise une grille `auto-fit`, sans
+  breakpoint.
+
+## Accessibilité
+
+* Utilisez un niveau de titre cohérent avec la page (`h2`, `h3`…).
+* Une image décorative a un `alt=""` ; une image informative, un texte alternatif descriptif.
+
+Import seul : `@include meta.load-css("strateo/components/card")` dans `@layer components`, **avec**
+`strateo/objects` pour la mise en page du corps. Le pied d'exemple utilise aussi le
+[bouton](./button).
+
+---
+
+---
+url: /strateo-starter/components/form.md
+---
+# Form
+
+Mise en page d'un formulaire : champs, libellés, aide, erreurs et actions. Les contrôles natifs
+(`input`, `select`, `textarea`) sont stylés par la couche `elements` : le composant ne gère que
+l'organisation autour.
+
+::: info Exemple à copier et adapter
+Ce composant montre la méthode du starter, ce n'est pas une API stable. Dans un projet, adaptez-le,
+renommez-le ou supprimez-le : son code appartient au projet (voir
+[Démarrer](../guide/getting-started#supprimer-ce-qui-ne-sert-pas)).
+:::
+
+## Anatomie
+
+| Classe           | Rôle                                                                             |
+| ---------------- | -------------------------------------------------------------------------------- |
+| `.form`          | Bloc. Sur `<form>`, avec `o-stack` pour empiler les champs                       |
+| `.form__field`   | Un libellé, son contrôle et ses messages, avec `o-stack`                         |
+| `.form__row`     | Plusieurs champs côte à côte quand la place le permet (14rem min), avec `o-grid` |
+| `.form__label`   | Libellé                                                                          |
+| `.form__hint`    | Texte d'aide                                                                     |
+| `.form__error`   | Message d'erreur                                                                 |
+| `.form__check`   | Case à cocher ou bouton radio avec son libellé                                   |
+| `.form__actions` | Boutons de validation                                                            |
+
+## Modifiers
+
+| Modifier                 | Effet                                 |
+| ------------------------ | ------------------------------------- |
+| `.form__label--required` | Ajoute un astérisque après le libellé |
+
+## États
+
+* **Erreur** : `aria-invalid="true"` sur le contrôle colore le champ et son libellé (`:has()`), sans
+  classe supplémentaire.
+* **Désactivé** : attribut `disabled` natif.
+
+## Accessibilité
+
+* Chaque contrôle a un `<label for>` associé.
+* Aide et erreur sont reliées au contrôle par `aria-describedby`, pour être lues avec lui.
+* L'astérisque de `--required` est décoratif : gardez l'attribut `required` sur le contrôle.
+
+Import seul : `@include meta.load-css("strateo/components/form")` dans `@layer components`, **avec**
+`strateo/elements` pour le style des contrôles natifs et `strateo/objects` pour la mise en page.
+
+---
+
+---
+url: /strateo-starter/components/header.md
+---
+# Header
+
+En-tête de site : marque, navigation et actions. Il reste collé en haut de la page au défilement
+(`position: sticky`), avec un fond légèrement translucide.
+
+::: info Exemple à copier et adapter
+Ce composant montre la méthode du starter, ce n'est pas une API stable. Dans un projet, adaptez-le,
+renommez-le ou supprimez-le : son code appartient au projet (voir
+[Démarrer](../guide/getting-started#supprimer-ce-qui-ne-sert-pas)).
+:::
+
+En largeur Mobile, la navigation devient un bouton « Menu » qui ouvre un panneau (voir
+[Navigation](./navigation)).
+
+## Anatomie
+
+| Classe             | Rôle                                                       |
+| ------------------ | ---------------------------------------------------------- |
+| `.header`          | Bloc. Sur `<header>`                                       |
+| `.header__inner`   | Rangée flex, à combiner avec `o-container` pour la largeur |
+| `.header__brand`   | Logo ou nom du site                                        |
+| `.header__actions` | Boutons ou liens secondaires (connexion, panier…)          |
+
+## Modifiers
+
+| Modifier          | Effet                             |
+| ----------------- | --------------------------------- |
+| `.header--static` | Désactive le comportement collant |
+
+## Accessibilité
+
+* Un seul `<header>` de premier niveau par page porte le rôle `banner`.
+* Donnez un `aria-label` à la navigation quand la page en contient plusieurs.
+
+Import seul : `@include meta.load-css("strateo/components/header")` dans `@layer components`. Le HTML
+d'exemple utilise aussi [`o-container`](../reference/objects#container),
+[Navigation](./navigation) et [Button](./button).
+
+---
+
+---
+url: /strateo-starter/components/modal.md
+---
+# Modal
+
+Fenêtre modale **sans JavaScript**, construite sur `<dialog>` et l'API Invoker Commands
+(`commandfor` / `command`) : ouverture et fermeture par des boutons, focus maintenu dans la fenêtre,
+fermeture par Échap et par un clic sur l'arrière-plan.
+
+::: info Exemple à copier et adapter
+Ce composant montre la méthode du starter, ce n'est pas une API stable. Dans un projet, adaptez-le,
+renommez-le ou supprimez-le : son code appartient au projet (voir
+[Démarrer](../guide/getting-started#supprimer-ce-qui-ne-sert-pas)).
+:::
+
+Cliquez sur « Supprimer le projet » dans l'aperçu pour ouvrir la modale.
+
+## Anatomie
+
+| Classe           | Rôle                                    |
+| ---------------- | --------------------------------------- |
+| `.modal`         | Bloc. Sur `<dialog>` avec un `id`       |
+| `.modal__header` | Titre et bouton de fermeture            |
+| `.modal__title`  | Titre, référencé par `aria-labelledby`  |
+| `.modal__close`  | Bouton de fermeture (`command="close"`) |
+| `.modal__body`   | Contenu                                 |
+| `.modal__footer` | Actions                                 |
+
+## Fonctionnement
+
+* Un bouton avec `commandfor="id"` et `command="show-modal"` ouvre la modale ; `command="close"` la
+  ferme.
+* `show-modal` ouvre une vraie modale : le reste de la page devient inerte et le focus reste dans la
+  fenêtre. Échap la ferme et le focus revient sur le bouton qui l'a ouverte.
+* `closedby="any"` ajoute la fermeture par un clic sur l'arrière-plan.
+* Ouverte avec `showModal()` en JavaScript, elle fonctionne de la même façon.
+
+::: tip Panneau non bloquant
+Le même bloc s'applique à un `<dialog popover>` ouvert par `popovertarget="id"`. Ce panneau ne rend pas
+la page inerte et ne retient pas le focus : réservez-le aux contenus secondaires, pas aux
+confirmations.
+:::
+
+## Accessibilité
+
+* `aria-labelledby` associe le titre à la modale.
+* Le bouton de fermeture « × » a un `aria-label`.
+* Focus piégé, page inerte, Échap et retour du focus sont vérifiés par les tests d'accessibilité.
+
+Import seul : `@include meta.load-css("strateo/components/modal")` dans `@layer components`. Le HTML
+d'exemple utilise aussi [Button](./button).
+
+---
+
+---
+url: /strateo-starter/components/navigation.md
+---
+# Navigation
+
+Liste de liens de navigation. Horizontale à partir du breakpoint `md` ; en dessous, la liste s'ouvre
+dans un panneau grâce à l'**API Popover native** : aucun JavaScript, fermeture au clic extérieur et à
+la touche Échap incluses.
+
+::: info Exemple à copier et adapter
+Ce composant montre la méthode du starter, ce n'est pas une API stable. Dans un projet, adaptez-le,
+renommez-le ou supprimez-le : son code appartient au projet (voir
+[Démarrer](../guide/getting-started#supprimer-ce-qui-ne-sert-pas)).
+:::
+
+Passez l'aperçu en largeur Mobile puis cliquez sur « Menu » pour ouvrir le panneau.
+
+## Anatomie
+
+| Classe                | Rôle                                                        |
+| --------------------- | ----------------------------------------------------------- |
+| `.navigation`         | Bloc. Sur `<nav>` avec un `aria-label`                      |
+| `.navigation__toggle` | Bouton d'ouverture du panneau (masqué à partir de `md`)     |
+| `.navigation__list`   | Liste des liens ; avec `popover`, devient le panneau mobile |
+| `.navigation__link`   | Lien ; `aria-current="page"` marque la page courante        |
+
+## Modifiers
+
+| Modifier                | Effet                       |
+| ----------------------- | --------------------------- |
+| `.navigation--vertical` | Liens empilés verticalement |
+
+Sans `popover` ni bouton, la liste est toujours visible (pied de page, barre latérale).
+
+## Accessibilité
+
+* Le bouton est relié à la liste par `popovertarget` : le navigateur gère l'état ouvert, le focus et
+  la touche Échap.
+* `aria-current="page"` annonce la page courante aux lecteurs d'écran, en plus du style visuel.
+* `role="list"` conserve la sémantique de liste malgré `list-style: none` dans Safari.
+
+Import seul : `@include meta.load-css("strateo/components/navigation")` dans `@layer components`.
+
+---
+
+---
+url: /strateo-starter/components/skip-link.md
+---
+# Skip link
+
+Lien d'évitement : au clavier, il permet de passer l'en-tête et la navigation pour aller directement au
+contenu. Il reste masqué jusqu'à ce qu'il reçoive le focus.
+
+::: info Exemple à copier et adapter
+Ce composant montre la méthode du starter, ce n'est pas une API stable. Dans un projet, adaptez-le,
+renommez-le ou supprimez-le : son code appartient au projet (voir
+[Démarrer](../guide/getting-started#supprimer-ce-qui-ne-sert-pas)).
+:::
+
+## Anatomie
+
+| Classe       | Rôle                                                                     |
+| ------------ | ------------------------------------------------------------------------ |
+| `.skip-link` | Bloc. Sur un `<a>`, premier élément de `<body>`, vers l'`id` du `<main>` |
+
+## États
+
+* **Sans focus** : masqué visuellement, mais toujours atteignable avec Tab et lu par les lecteurs d'écran.
+* **Avec focus** : fixé en haut de la page, au-dessus de l'en-tête (`z(skip-link)`), sans décaler le
+  contenu.
+
+## Accessibilité
+
+* Placez-le avant tout autre élément focalisable : il répond au critère WCAG 2.4.1 (contourner des blocs).
+* Il suffit que la cible ait un `id`. Après activation, la touche Tab continue depuis le contenu.
+* N'utilisez pas `u-visually-hidden-focusable` à sa place : au focus, le lien reprendrait sa place dans la
+  page et un en-tête fixe le recouvrirait.
+
+Import seul : `@include meta.load-css("strateo/components/skip-link")` dans `@layer components`. Le HTML
+d'exemple utilise aussi [Header](./header), [Button](./button) et
+[`o-container`](../reference/objects#container).
+
+---
+
+---
+url: /strateo-starter/reference/tokens.md
+---
+
+# Design tokens
+
+Chaque token est défini dans une map de `settings/`, émis en custom property sur `:root`
+(`--{groupe}-{nom}`) et accessible en SCSS avec [`token()`](./functions#token) ou un raccourci.
+Les tableaux ci-dessous sont générés à partir du starter compilé : ils montrent toujours les valeurs
+réelles.
+
+Les tableaux interactifs de cette page ne figurent pas dans sa version Markdown. La liste complète des
+tokens, avec leur custom property, leur appel SCSS et leur valeur par défaut, est publiée au format JSON
+dans `tokens.json`, à la racine de ce site.
+
+```scss
+@use 'strateo/tools' as *;
+
+.alert {
+  padding: spacing(4); // var(--spacing-4)
+  border-radius: token(radius, md); // var(--radius-md)
+  color: color(text); // var(--color-text)
+  transition: opacity token(duration, base); // var(--duration-base)
+}
+```
+
+Pour modifier ou ajouter des valeurs, voir [Personnalisation](../guide/customization). Pour essayer
+des valeurs en direct, ouvrez « Essayer en direct » sous les couleurs, les espacements et les rayons,
+ou le [Playground](../playground) complet.
+
+## Couleurs
+
+Rôles sémantiques neutres, à remplacer par l'identité de chaque projet. Les aperçus suivent le thème
+clair ou sombre de cette documentation. Map : `$colors` et `$colors-dark`.
+
+## Espacements
+
+Base de 4px : la clé est un multiple de la base, `spacing(4)` vaut `1rem`. Map : `$spacing`.
+
+## Rayons
+
+Map : `$radii`.
+
+## Ombres
+
+Map : `$shadows`.
+
+## Polices
+
+Map : `$font-families`.
+
+## Tailles de texte
+
+Les tailles fluides utilisent `clamp()` entre 320px et 1280px de large. Map : `$font-sizes`.
+
+## Graisses
+
+Map : `$font-weights`.
+
+## Interlignages
+
+Map : `$line-heights`.
+
+## Conteneurs
+
+Largeurs maximales des conteneurs. Map : `$containers`.
+
+## Durées
+
+Survolez une ligne pour voir l'animation. Map : `$durations`.
+
+## Courbes d'accélération
+
+Map : `$easings`.
+
+## Z-index
+
+Des couches nommées plutôt que des nombres arbitraires : `z(modal)`. Map : `$z-indexes`.
+
+## Breakpoints
+
+Les breakpoints ne sont pas des custom properties (elles ne fonctionnent pas dans les media queries).
+Ils s'utilisent avec les mixins [`media-up()`](./mixins#media-up) et [`container-up()`](./mixins#container-up).
+
+| Clé  | Viewport (`$breakpoints`) | Container (`$container-breakpoints`) |
+| ---- | ------------------------- | ------------------------------------ |
+| `sm` | `36em` (576px)            | `24rem` (384px)                      |
+| `md` | `48em` (768px)            | `40rem` (640px)                      |
+| `lg` | `64em` (1024px)           | `56rem` (896px)                      |
+| `xl` | `80em` (1280px)           |                                      |
+
+---
+
+---
+url: /strateo-starter/reference/objects.md
+---
+
+# Objets
+
+Les objets sont des structures de mise en page **sans décoration** : ils placent les éléments, sans
+leur donner de couleur ni de bordure. Préfixe `o-`, couche `objects`. Les fonds colorés des aperçus
+ne servent qu'à rendre les zones visibles.
+
+## Ajuster un objet
+
+Chaque objet lit des custom properties, comme `--o-stack-gap`. Pour une valeur qui n'a pas de modifier,
+le composant placé **sur le même élément** la définit en SCSS, jamais dans un attribut `style` :
+
+```html
+<section class="hero o-stack">…</section>
+```
+
+```scss
+.#{s.$prefix}hero {
+  --#{s.$prefix}o-stack-gap: #{spacing(6)};
+}
+```
+
+La couche `components` passe après `objects` : le composant l'emporte sur la valeur par défaut et sur
+les modifiers de l'objet.
+
+Ces propriétés ne se transmettent pas aux objets imbriqués : chaque objet repart de ses valeurs par
+défaut. Les définir sur un parent qui n'est pas l'objet lui-même n'a donc aucun effet.
+
+## Container
+
+Centre le contenu et limite sa largeur, avec une gouttière latérale fluide (de 16px à 32px).
+
+| Classe                                     | Effet                                   |
+| ------------------------------------------ | --------------------------------------- |
+| `.o-container`                             | Largeur max `container-lg` (64rem)      |
+| `.o-container--sm`, `--md`, `--lg`, `--xl` | Une classe par largeur de `$containers` |
+| `.o-container--full`                       | Pleine largeur, gouttière seulement     |
+
+Custom property : `--o-container-max` (largeur maximale).
+
+## Stack
+
+Rythme vertical entre éléments frères, sans marge sur les enfants (`gap` sur une colonne flex).
+
+| Classe                                 | Espacement                   |
+| -------------------------------------- | ---------------------------- |
+| `.o-stack`                             | `spacing(4)`                 |
+| `.o-stack--xs`, `--sm`, `--lg`, `--xl` | `spacing(1)`, `2`, `8`, `12` |
+
+Custom property : `--o-stack-gap` (espacement).
+
+## Grid
+
+Grille CSS générique, en deux modes, tous deux mobile-first.
+
+| Classe                                    | Effet                                                                                         |
+| ----------------------------------------- | --------------------------------------------------------------------------------------------- |
+| `.o-grid`                                 | Autant de colonnes que possible, chacune d'au moins `--o-grid-min` (16rem). Sans media query. |
+| `.o-grid--cols-2`, `--cols-3`, `--cols-4` | Une colonne sur petit écran, N colonnes à partir de `md`                                      |
+
+Custom properties : `--o-grid-min` (largeur minimale en mode intrinsèque) et `--o-grid-gap`
+(espacement, `spacing(4)` par défaut).
+
+::: tip Intrinsèque d'abord
+Le mode intrinsèque s'adapte à la place réellement disponible, y compris dans une colonne étroite. Les
+colonnes fixes sont utiles quand le nombre de colonnes fait partie du design.
+:::
+
+## Imbriquer des objets
+
+Une page combine ces objets : un container, un stack pour les blocs, une grille dans ce stack, puis un
+stack dans chaque colonne. Changez l'espacement du stack extérieur : celui des stacks intérieurs (A1 et
+A2, B1 et B2) ne bouge pas.
+
+* **Stack et grille** : un `o-stack` placé dans un `o-stack--lg` garde `spacing(4)`. Pour l'écarter aussi,
+  ajoutez le modifier sur lui.
+* **Container** : la classe `intro` réduit la largeur de son propre container. Le reste de la section
+  garde celle du container extérieur.
+
+Voir [Ajuster un objet](#ajuster-un-objet) pour la règle générale.
+
+---
+
+---
+url: /strateo-starter/reference/utilities.md
+---
+# Utilitaires
+
+Un petit jeu de classes `u-` pour les **ajustements ponctuels**. Elles sont placées dans la dernière
+cascade layer : elles l'emportent sur les composants sans `!important`. Les listes ci-dessous sont
+générées depuis le starter compilé.
+
+::: warning À utiliser avec parcimonie
+Un utilitaire corrige un cas isolé. Si la même combinaison revient, elle appartient au composant,
+sous forme d'élément ou de modifier BEM. Voir [Philosophie](../guide/philosophy#les-utilitaires-dans-strateo-css).
+:::
+
+## Espacements
+
+Les paliers viennent de `$utility-spacing-steps` (`0, 2, 4, 6, 8, 12` par défaut), volontairement
+courts : chaque palier ajoute une classe par utilitaire.
+
+```scss
+// Ajouter un palier
+@use 'strateo/settings' with (
+  $utility-spacing-steps: (
+    0,
+    2,
+    4,
+    6,
+    8,
+    12,
+    16,
+  )
+);
+```
+
+## Visibilité
+
+Les deux seuls utilitaires responsive du starter : afficher ou masquer un bloc autour du breakpoint
+`md` est un besoin ponctuel fréquent.
+
+## Typographie et mise en page
+
+---
+
+---
+url: /strateo-starter/reference/functions.md
+---
+# Fonctions
+
+Les fonctions sont exposées par le module `tools`. Elles ne génèrent aucun CSS.
+
+```scss
+@use 'strateo/tools' as *;
+```
+
+| Fonction                          | Retour                                            |
+| --------------------------------- | ------------------------------------------------- |
+| [`rem($value)`](#rem)             | Conversion px vers rem                            |
+| [`fluid($min, $max)`](#fluid)     | Taille fluide avec `clamp()`                      |
+| [`token($group, $name)`](#token)  | `var(--{group}-{name})`, vérifié à la compilation |
+| [`color($name)`](#color)          | `var(--color-{name})`                             |
+| [`spacing($step)`](#spacing)      | `var(--spacing-{step})`                           |
+| [`z($layer)`](#z)                 | `var(--z-{layer})`                                |
+| [`breakpoint($key)`](#breakpoint) | Valeur brute d'un breakpoint                      |
+
+## rem()
+
+Convertit une valeur en pixels en rem, à partir de `$root-font-size` (16px par défaut). Un nombre sans
+unité est traité comme des pixels, une valeur déjà en rem est renvoyée telle quelle.
+
+| Paramètre | Type   | Description                         |
+| --------- | ------ | ----------------------------------- |
+| `$value`  | Number | Valeur en `px`, `rem` ou sans unité |
+
+```scss
+.icon {
+  width: rem(24px); // 1.5rem
+  height: rem(24); // 1.5rem
+}
+```
+
+Une autre unité (`em`, `%`…) déclenche une erreur de compilation.
+
+## fluid()
+
+Construit un `clamp()` qui grandit linéairement de `$min` à `$max` entre deux largeurs d'écran. Si les
+deux valeurs sont égales, renvoie une valeur fixe en rem.
+
+| Paramètre       | Type   | Défaut                | Description                        |
+| --------------- | ------ | --------------------- | ---------------------------------- |
+| `$min`          | Number |                       | Taille sur petit écran (px ou rem) |
+| `$max`          | Number |                       | Taille sur grand écran (px ou rem) |
+| `$min-viewport` | Number | `$fluid-min-viewport` | Début de l'interpolation (`320px`) |
+| `$max-viewport` | Number | `$fluid-max-viewport` | Fin de l'interpolation (`1280px`)  |
+
+```scss
+.hero__title {
+  font-size: fluid(32px, 56px);
+  // clamp(2rem, 1.5rem + 2.5vw, 3.5rem)
+}
+
+.section {
+  padding-block: fluid(2rem, 5rem, 480px, 1440px);
+}
+```
+
+## token()
+
+Renvoie la custom property d'un design token, après avoir vérifié à la compilation qu'il existe. Une
+faute de frappe fait échouer le build au lieu de produire un `var()` invalide.
+
+| Paramètre | Type             | Description                                                                                                                                     |
+| --------- | ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------- |
+| `$group`  | String           | Groupe : `color`, `spacing`, `radius`, `shadow`, `font-family`, `font-size`, `font-weight`, `line-height`, `container`, `duration`, `ease`, `z` |
+| `$name`   | String | Number | Nom du token dans ce groupe                                                                                                                     |
+
+```scss
+.card {
+  border-radius: token(radius, md); // var(--radius-md)
+  box-shadow: token(shadow, sm); // var(--shadow-sm)
+  font-size: token(font-size, lg); // var(--font-size-lg)
+}
+
+.card__title {
+  font-size: token(font-size, '2xl'); // var(--font-size-2xl)
+}
+```
+
+Un nom qui commence par un chiffre s'écrit entre guillemets : `"2xl"`, `"3xl"`, `"4xl"`. Sans eux, SCSS
+lit `3xl` comme le nombre 3 suivi d'une unité.
+
+```text
+Error: Unknown radius token `xxl`. Available: none, sm, md, lg, pill, circle.
+Error: Token names starting with a digit need quotes: write token(font-size, "3xl").
+```
+
+La liste complète est dans [Design tokens](./tokens).
+
+## color()
+
+Raccourci de `token(color, $name)`.
+
+```scss
+.alert--danger {
+  color: color(danger); // var(--color-danger)
+  border-color: color(border); // var(--color-border)
+}
+```
+
+## spacing()
+
+Raccourci de `token(spacing, $step)`.
+
+```scss
+.stack > * + * {
+  margin-block-start: spacing(4); // var(--spacing-4)
+}
+```
+
+## z()
+
+Raccourci de `token(z, $layer)`.
+
+```scss
+.modal {
+  z-index: z(modal); // var(--z-modal)
+}
+```
+
+## breakpoint()
+
+Renvoie la valeur brute d'un breakpoint. Accepte une clé de `$breakpoints` (ou de
+`$container-breakpoints` avec `$container: true`) ou directement une longueur. Utilisée par les mixins
+de media queries, rarement appelée directement.
+
+| Paramètre     | Type             | Défaut  |
+| ------------- | ---------------- | ------- |
+| `$breakpoint` | String | Number |         |
+| `$container`  | Bool             | `false` |
+
+```scss
+breakpoint(md);                   // 48em
+breakpoint(md, $container: true); // 40rem
+breakpoint(700px);                // 700px
+```
+
+---
+
+---
+url: /strateo-starter/reference/mixins.md
+---
+# Mixins
+
+Les mixins sont exposés par le module `tools`. Le starter ne fournit que des mixins qui regroupent
+plusieurs déclarations ou génèrent des règles : aucun ne se contente de recopier une propriété CSS.
+
+```scss
+@use 'strateo/tools' as *;
+```
+
+| Mixin                                                  | Rôle                                                  |
+| ------------------------------------------------------ | ----------------------------------------------------- |
+| [`media-up($from)`](#media-up)                         | Media query à partir d'un breakpoint                  |
+| [`media-down($until)`](#media-down)                    | Media query en dessous d'un breakpoint                |
+| [`media-between($from, $until)`](#media-between)       | Media query entre deux breakpoints                    |
+| [`container-up($from, $name)`](#container-up)          | Container query                                       |
+| [`visually-hidden`](#visually-hidden)                  | Masque visuellement, reste lisible au lecteur d'écran |
+| [`focus-ring`](#focus-ring)                            | Indicateur de focus clavier                           |
+| [`utilities($name, $properties, $values)`](#utilities) | Génère des classes `u-*`                              |
+
+## Responsive
+
+Le starter est mobile-first : on écrit les styles du petit écran, puis on les enrichit à partir d'un
+breakpoint. Les media queries utilisent la syntaxe range (`width >= 48em`).
+
+### media-up()
+
+Applique les styles à partir d'un breakpoint (inclus). C'est le mixin à utiliser par défaut.
+
+```scss
+.card {
+  padding: spacing(4);
+
+  @include media-up(md) {
+    padding: spacing(8);
+  }
+}
+```
+
+```css
+.card {
+  padding: var(--spacing-4);
+}
+@media (width >= 48em) {
+  .card {
+    padding: var(--spacing-8);
+  }
+}
+```
+
+Une longueur fonctionne aussi pour un cas isolé : `@include media-up(700px) { … }`.
+
+### media-down()
+
+Applique les styles en dessous d'un breakpoint (exclu). À utiliser avec parcimonie.
+
+```scss
+.navigation__label {
+  @include media-down(md) {
+    display: none;
+  } // @media (width < 48em)
+}
+```
+
+### media-between()
+
+Applique les styles entre deux breakpoints : `$from` inclus, `$until` exclu.
+
+```scss
+.grid {
+  @include media-between(md, lg) {
+    grid-template-columns: repeat(2, 1fr);
+  } // @media (48em <= width < 64em)
+}
+```
+
+### container-up()
+
+Applique les styles quand le conteneur atteint une taille. À réserver aux composants dont la mise en
+page dépend de la place disponible plutôt que de l'écran. Le conteneur doit déclarer
+`container-type: inline-size`.
+
+| Paramètre | Type             | Défaut | Description                                   |
+| --------- | ---------------- | ------ | --------------------------------------------- |
+| `$from`   | String | Number |        | Clé de `$container-breakpoints` ou longueur   |
+| `$name`   | String           | `null` | Nom du conteneur ciblé (le plus proche sinon) |
+
+```scss
+.card-list {
+  container: card-list / inline-size;
+}
+
+.card {
+  @include container-up(md, card-list) {
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+  }
+}
+```
+
+```css
+@container card-list (width >= 40rem) {
+  .card {
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+  }
+}
+```
+
+## Accessibilité
+
+### visually-hidden
+
+Masque un élément visuellement tout en le laissant accessible aux technologies d'assistance. Avec
+`$focusable: true`, l'élément reprend sa place dans la page au focus. Pour un lien d'évitement, utilisez
+plutôt le composant [Skip link](../components/skip-link), qui passe au-dessus d'un en-tête fixe.
+
+| Paramètre    | Type | Défaut  |
+| ------------ | ---- | ------- |
+| `$focusable` | Bool | `false` |
+
+```scss
+.navigation__label {
+  @include visually-hidden;
+}
+```
+
+### focus-ring
+
+Indicateur de focus cohérent, affiché uniquement pour la navigation au clavier (`:focus-visible`).
+Le starter l'applique déjà à tous les éléments dans `elements/_focus.scss` : ne l'incluez dans un
+composant que pour adapter sa couleur ou son décalage, par exemple vers l'intérieur quand le parent
+masque ce qui dépasse.
+
+| Paramètre | Type   | Défaut         |
+| --------- | ------ | -------------- |
+| `$color`  | Color  | `color(focus)` |
+| `$offset` | Number | `2px`          |
+
+```scss
+.accordion__summary {
+  @include focus-ring($offset: -2px);
+}
+
+.button--danger {
+  @include focus-ring(color(danger));
+}
+```
+
+## Génération
+
+### utilities()
+
+Génère un jeu contrôlé de classes `.u-{name}-{key}` à partir d'une map explicite : seules les valeurs
+listées produisent une classe. La cascade layer `utilities` l'emporte déjà sur les composants : le
+`!important` est donc optionnel, à réserver aux cas où un utilitaire doit aussi battre les styles du
+projet écrits hors layer.
+
+| Paramètre     | Type           | Défaut  | Description                     |
+| ------------- | -------------- | ------- | ------------------------------- |
+| `$name`       | String         |         | Infixe de la classe, ex. `mt`   |
+| `$properties` | String | List |         | Une ou plusieurs propriétés CSS |
+| `$values`     | Map            |         | Clé de classe => valeur         |
+| `$important`  | Bool           | `false` | Ajoute `!important`             |
+
+```scss
+@include utilities(
+  mt,
+  margin-block-start,
+  (
+    2: spacing(2),
+    4: spacing(4),
+  )
+);
+@include utilities(
+  px,
+  (padding-inline-start, padding-inline-end),
+  (
+    4: spacing(4),
+  )
+);
+```
+
+```css
+.u-mt-2 {
+  margin-block-start: var(--spacing-2);
+}
+.u-mt-4 {
+  margin-block-start: var(--spacing-4);
+}
+.u-px-4 {
+  padding-inline-start: var(--spacing-4);
+  padding-inline-end: var(--spacing-4);
+}
+```
+
+::: warning Garder un jeu restreint
+Ne générez que les valeurs dont un projet a réellement besoin. Si une même combinaison d'utilitaires
+revient, elle appartient à un composant BEM.
+:::
+
+---
+
+---
+url: /strateo-starter/roadmap.md
+---
+
+# Feuille de route
+
+::: warning Vision indicative
+Ce document décrit une direction possible, pas un engagement. Il ne fixe ni calendrier ni périmètre :
+chaque étape ne sera engagée que si des projets réels en montrent le besoin, et son contenu pourra
+changer d'ici là.
+:::
+
+## Positionnement
+
+Strateo est un **starter personnel** SCSS ITCSS/BEM, conçu pour guider les agents de code. On crée un
+projet à partir du dépôt public `strateo-starter` (**Use this template** ou `degit`), puis on l'adapte.
+Ce dépôt est rempli par la CI à partir du dossier `template/` du dépôt de maintenance, qui garde la
+documentation et les tests. Ce n'est pas un produit : il n'est pas publié sur npm et n'offre pas d'API
+publique stable.
+
+Sa valeur tient moins à un catalogue de classes qu'à un cadre :
+
+* des **design tokens** que l'on adapte en premier, pour qu'aucune valeur ne soit inventée ;
+* une **configuration Stylelint** qui transforme les conventions en erreurs (BEM, tokens obligatoires,
+  pas d'`@import` ni d'ID) ;
+* des **instructions pour les agents** (`AGENTS.md`, `llms.txt`, `tokens.json`) qui disent où va
+  chaque règle et quelles valeurs existent.
+
+Les composants restent des exemples de la méthode, à copier, modifier ou supprimer dans chaque projet.
+
+## Étapes
+
+| Phase | Objectif                                                                                                                                                                                                 | Terminé quand                                                   | Statut   |
+| ----- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------- | -------- |
+| 0     | Finir les chantiers en cours : tests d'accessibilité, garde-fous Stylelint, guidage des agents et cette feuille de route.                                                                                | Les travaux ouverts sont fusionnés.                             | Terminé  |
+| 1     | Aligner la documentation sur le positionnement de starter : accueil, démarrage par template, composants présentés comme des exemples.                                                                    | Plus aucune page ne promet un paquet npm ou une API stable.     | Terminé  |
+| **2** | Rendre le starter prêt à l'emploi : dossier `template/` publié dans `strateo-starter`, `AGENTS.md` propre au projet, point d'entrée unique pour les surcharges de tokens, messages Stylelint explicites. | Un nouveau projet démarre en moins de 15 minutes, lint au vert. | En cours |
+| 3     | Valider le guidage sur un vrai projet avec un agent de code : noter ce qu'il rate, enrichir `AGENTS.md` et Stylelint, alléger les composants inutilisés.                                                 | Un composant généré passe `pnpm lint` sans retouche manuelle.   | À venir  |
+
+## Plus tard, si le besoin se présente
+
+### Une source de tokens unique
+
+Si un projet doit partager son identité visuelle entre le web et une application mobile, les tokens
+pourraient être décrits une seule fois au format [DTCG](https://www.designtokens.org/) (Design Tokens
+Community Group), puis transformés avec [Style Dictionary](https://styledictionary.com/) :
+
+* en SCSS et en custom properties CSS pour le web ;
+* en TypeScript pour React Native et Expo.
+
+React Native ne lit pas le CSS : ce sont les tokens, pas les feuilles de style, qui forment le socle
+commun. Chaque plateforme garderait la possibilité d'adapter certaines valeurs à ses contraintes.
+
+Tokens concernés : couleurs, espacements, typographie (familles, tailles, graisses, interlignages),
+bordures et rayons, ombres et élévations, opacités, z-index, breakpoints, durées et courbes
+d'accélération, tokens sémantiques et thèmes clair et sombre.
+
+### Autres pistes optionnelles
+
+* Un `pnpm create strateo` unique (sans variante par framework) qui copie le starter dans un projet
+  existant et fusionne les scripts de `package.json`, si cet usage devient fréquent.
+* Une régression visuelle des composants, à garder seulement si son coût de maintenance reste faible.
+
+## Ce qui n'est pas prévu
+
+* **Paquet npm.** Il imposerait une API stable, du versionnement et de la compatibilité ascendante, sans
+  bénéfice pour un usage personnel où chaque projet adapte le starter. La question ne se reposerait que
+  si plusieurs projets devaient recevoir les mises à jour du socle de façon synchronisée.
+* **Bibliothèque de composants exhaustive.** Un nouveau composant n'est ajouté que s'il démontre une
+  technique différente (container query, popover, `:user-invalid`…).
+* **Outil de catalogue dédié.** La documentation VitePress et ses démos en direct suffisent.
+
+## Principes directeurs
+
+* BEM d'abord, ITCSS pour structurer, SCSS pour mutualiser, utilitaires avec parcimonie.
+* Des tokens, des garde-fous et des instructions plutôt que des classes.
+* Architecture progressive, sans abstraction prématurée.
+* Évolution guidée par les besoins de projets réels.
+* Un projet qui sert aussi de terrain d'apprentissage.
