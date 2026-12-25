@@ -1,10 +1,10 @@
 # Styles du projet
 
-Styles Sass créés à partir de [Strateo CSS](https://ymtech-labs.github.io/strateo-starter/) :
+Styles SCSS créés à partir de [Strateo CSS](https://ymtech-labs.github.io/strateo-starter/) :
 architecture ITCSS, composants BEM, design tokens et garde-fous Stylelint. Tout ce dossier appartient
 au projet : tokens, composants d'exemple et `AGENTS.md` sont faits pour être modifiés.
 
-**BEM d'abord, ITCSS pour structurer, Sass pour mutualiser, utilitaires avec parcimonie.**
+**BEM d'abord, ITCSS pour structurer, SCSS pour mutualiser, utilitaires avec parcimonie.**
 
 ## Commandes
 

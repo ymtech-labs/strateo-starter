@@ -9,7 +9,7 @@
  *   `u-` ITCSS namespaces and the `is-` / `has-` state classes.
  * - Design tokens instead of hard-coded values for colors, spacing, radii,
  *   shadows, font sizes, durations and z-index.
- * - No Sass `@import`, no id selectors, shallow nesting and low specificity.
+ * - No SCSS `@import`, no id selectors, shallow nesting and low specificity.
  *
  * Formatting is left to Prettier and property order to the project
  * (`stylelint-config-clean-order` is a good default).
@@ -21,7 +21,7 @@ const KEBAB = '[a-z][a-z0-9]*(?:-[a-z0-9]+)*';
 export const BEM_CLASS_PATTERN = new RegExp(`^(?:[ou]-)?${KEBAB}(?:__${KEBAB})?(?:--${KEBAB})?$`);
 
 /**
- * Properties that must take a token: a Sass variable, a CSS custom property or a
+ * Properties that must take a token: an SCSS variable, a CSS custom property or a
  * function (`token()`, `spacing()`, `color()`, `var()`, `calc()`...).
  */
 export const TOKEN_PROPERTIES = Object.freeze([
@@ -76,7 +76,7 @@ const config = {
     ],
     'at-rule-disallowed-list': [
       ['import'],
-      { message: 'Use the Sass module system (@use / @forward) instead of @import' },
+      { message: 'Use the SCSS module system (@use / @forward) instead of @import' },
     ],
     'selector-max-id': 0,
     'selector-max-compound-selectors': 3,
@@ -85,7 +85,7 @@ const config = {
       { ignore: ['pseudo-classes'], ignoreAtRules: ['include', 'media', 'container', 'supports'] },
     ],
     'declaration-no-important': [true, { severity: 'warning' }],
-    // The Sass helper `color(background)` is mistaken for the deprecated CSS
+    // The SCSS helper `color(background)` is mistaken for the deprecated CSS
     // system color keyword `background` inside the native `color()` function.
     'declaration-property-value-keyword-no-deprecated': null,
   },

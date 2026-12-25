@@ -4,11 +4,11 @@ Instructions for coding agents writing styles in this project, started from Stra
 Humans: see [README.md](README.md) and the documentation at
 <https://ymtech-labs.github.io/strateo-starter/>.
 
-Strateo CSS is a **Sass starter**, not a library: this project was created from it and its code now
+Strateo CSS is an **SCSS starter**, not a library: this project was created from it and its code now
 belongs to the project. Every file can be changed, including the example components. What must not
 change are the rules below. Stylelint checks most of them.
 
-The rule of thumb: **BEM first, ITCSS to structure, Sass to share, utilities sparingly.**
+The rule of thumb: **BEM first, ITCSS to structure, SCSS to share, utilities sparingly.**
 This is not a utility-first setup: never build an interface by stacking utility classes in HTML.
 
 ## Before writing CSS
@@ -42,7 +42,7 @@ pnpm dev              # Recompiles dist/strateo.css on every change
 | Need                                       | Layer        | Folder                 | Naming                       |
 | ------------------------------------------ | ------------ | ---------------------- | ---------------------------- |
 | A color, spacing, radius, size, duration…  | `settings`   | `src/scss/settings/`   | Entry of an existing map     |
-| A reusable Sass function or mixin          | `tools`      | `src/scss/tools/`      | kebab-case                   |
+| A reusable SCSS function or mixin          | `tools`      | `src/scss/tools/`      | kebab-case                   |
 | Default style of a bare HTML element       | `elements`   | `src/scss/elements/`   | Element selector in `:where` |
 | A layout pattern with no visual identity   | `objects`    | `src/scss/objects/`    | `.o-name`                    |
 | A piece of interface (card, banner, menu…) | `components` | `src/scss/components/` | `.block__element--modifier`  |
@@ -77,7 +77,7 @@ modifier before creating a near-duplicate.
 - One level of element only: `.menu-card__price`, never `.menu-card__footer__price`.
 - In SCSS, every class selector starts with the configurable prefix: `.#{s.$prefix}menu-card`, never
   `.menu-card`. In HTML, write the compiled name: `menu-card` while `$prefix` is empty (the default).
-- File names, Sass members and comments are in English.
+- File names, SCSS members and comments are in English.
 
 ## Layout objects
 
@@ -174,8 +174,9 @@ section. If the same utilities repeat, the style belongs to a component or an ob
 utility only when no component could own the rule, generate it with the `utilities()` mixin, and
 never add responsive variants.
 
-## Sass
+## SCSS
 
+- SCSS syntax only: every style file ends in `.scss`. Never create a `.sass` file (indented syntax).
 - Module system only: `@use` and `@forward`. `@import` is forbidden and rejected by Stylelint.
 - A mixin must do more than wrap a single CSS property. Prefer native CSS when it is enough.
 - Document public functions and mixins with a SassDoc comment (`///`) and an example.

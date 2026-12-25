@@ -4,7 +4,7 @@
  * - `./stylelint/index.js`: the rules shared by every project started from
  *   Strateo CSS (BEM naming, design tokens, no `@import`).
  * - `stylelint-config-clean-order`: consistent, grouped property order.
- * - Rules below cover Sass member naming, SassDoc comments and the layers
+ * - Rules below cover SCSS member naming, SassDoc comments and the layers
  *   allowed to hold raw values. Add project-specific exceptions here.
  */
 const KEBAB = '[a-z][a-z0-9]*(?:-[a-z0-9]+)*';
@@ -16,7 +16,7 @@ export default {
   rules: {
     'scss/load-no-partial-leading-underscore': true,
     'scss/at-rule-no-unknown': true,
-    // A leading hyphen marks a module-private member (Sass module system).
+    // A leading hyphen marks a module-private member (SCSS module system).
     'scss/dollar-variable-pattern': [`^-?${KEBAB}$`, { ignore: 'local' }],
     'scss/at-mixin-pattern': `^-?${KEBAB}$`,
     'scss/at-function-pattern': `^-?${KEBAB}$`,
