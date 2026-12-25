@@ -1,0 +1,12 @@
+// =============================================================================
+// ELEMENTS / FOCUS
+// One keyboard focus indicator for every focusable element: links, buttons,
+// `<summary>`, `[tabindex]`... Components get it for free. They may adapt it
+// with `focus-ring()`, but never remove it.
+// =============================================================================
+
+@use "../tools" as *;
+
+:where(*) {
+  @include focus-ring;
+}

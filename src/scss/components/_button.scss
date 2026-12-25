@@ -49,8 +49,6 @@
     background-color: var(--button-bg-hover);
   }
 
-  @include focus-ring;
-
   &:disabled,
   &[aria-disabled="true"] {
     pointer-events: none;

@@ -60,7 +60,7 @@ Most work is a **new component**:
 3. Nothing else is needed: `main.scss` loads every layer inside its native cascade layer.
 
 The example components (`button`, `card`, `badge`, `header`, `navigation`, `form`, `accordion`,
-`modal`) are starting points, not a stable API. Adapt them to the project, or delete those it does not
+`modal`, `skip-link`) are starting points, not a stable API. Adapt them to the project, or delete those it does not
 use: remove the file and its line in `_index.scss`. Reuse an existing component with a modifier
 before creating a near-duplicate.
 
@@ -117,6 +117,12 @@ before creating a near-duplicate.
 - When a modifier must change an element, prefer a custom property the element reads. Otherwise
   write `&--chef &__title` inside the block, never a nested `.menu-card__title` selector.
 - Compose existing components in HTML (a `badge` inside the card) instead of copying their styles.
+- Keyboard focus is global: `elements/_focus.scss` draws the same ring on every `:focus-visible`
+  element. A component may adapt it, for example with `@include focus-ring($offset: -2px)`, but never
+  removes it.
+- The skip link is the `skip-link` component, placed first in `<body>`. It uses `z(skip-link)`, above
+  `z(header)`. Do not use `u-visually-hidden-focusable` for it: once focused, the link goes back into
+  the flow and a fixed header covers it.
 - Mobile-first: `@include media-up(md)`. Use `container: <name> / inline-size` and
   `@include container-up(md, <name>)` when the layout depends on the space the component gets.
 - Keep nesting at 3 levels max. Prefer native HTML and CSS (`<details>`, Popover API, `:has()`)

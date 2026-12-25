@@ -13,8 +13,6 @@
   &:hover {
     text-decoration-thickness: 2px;
   }
-
-  @include focus-ring;
 }
 
 // Links without a class (typically in rich text) inherit the text color

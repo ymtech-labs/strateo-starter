@@ -16,7 +16,8 @@
   @include visually-hidden;
 }
 
-// Skip links: hidden until focused.
+// Hidden until focused, then back in the flow. For a skip link, use the
+// `skip-link` component: a fixed header would cover this one.
 .#{s.$prefix}u-visually-hidden-focusable {
   @include visually-hidden($focusable: true);
 }

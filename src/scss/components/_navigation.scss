@@ -30,8 +30,6 @@
 
     background-color: transparent;
 
-    @include focus-ring;
-
     @include media-up(md) {
       display: none;
     }

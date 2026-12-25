@@ -9,6 +9,8 @@
 @use "../layers";
 
 @layer elements {
+  // First: the other partials may adapt the focus ring.
+  @include meta.load-css("focus");
   @include meta.load-css("typography");
   @include meta.load-css("links");
   @include meta.load-css("images");

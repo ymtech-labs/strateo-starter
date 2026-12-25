@@ -10,7 +10,8 @@
 @use "functions" as fn;
 
 /// Hides an element visually while keeping it available to assistive
-/// technologies. Pass `$focusable: true` to reveal it on focus (skip links).
+/// technologies. Pass `$focusable: true` to put it back in the flow on focus.
+/// For a skip link, use the `skip-link` component instead.
 /// @param {Bool} $focusable [false]
 /// @example scss
 ///   .navigation__label { @include visually-hidden; }
@@ -47,12 +48,13 @@
   }
 }
 
-/// Consistent, accessible focus indicator for interactive components.
-/// Only shown for keyboard navigation (`:focus-visible`).
+/// Consistent, accessible focus indicator, only shown for keyboard navigation
+/// (`:focus-visible`). `elements/_focus.scss` already applies it to every
+/// element: include it in a component only to adapt its color or offset.
 /// @param {String} $color [color(focus)]
 /// @param {Number} $offset [2px]
 /// @example scss
-///   .button { @include focus-ring; }
+///   .accordion__summary { @include focus-ring($offset: -2px); }
 @mixin focus-ring($color: fn.color(focus), $offset: 2px) {
   &:focus-visible {
     outline: 2px solid $color;

@@ -102,8 +102,6 @@
       color: color(text);
       background-color: color(surface);
     }
-
-    @include focus-ring;
   }
 
   &__body {

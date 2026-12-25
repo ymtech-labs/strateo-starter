@@ -36,7 +36,6 @@ $-text-fields: 'input:not([type="checkbox"], [type="radio"], [type="range"], [ty
 
   &:focus-visible {
     border-color: color(focus);
-    outline: 2px solid color(focus);
     outline-offset: 0;
   }
 
@@ -48,11 +47,6 @@ $-text-fields: 'input:not([type="checkbox"], [type="radio"], [type="range"], [ty
   &[aria-invalid="true"] {
     border-color: color(danger);
   }
-}
-
-:where(input:is([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="file"])) {
-  // Same ring as the other interactive elements instead of the thin UA one.
-  @include focus-ring;
 }
 
 :where(textarea) {
