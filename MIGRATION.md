@@ -443,7 +443,15 @@ Some old rules win over the new components, even from the `legacy` layer:
 - **Custom properties named like a token.** An old `--color-primary` or `--color-text` on `:root`
   replaces the token everywhere. Rename it in the old CSS.
 - **Global focus rules** (`:focus { outline: none; }`, `:focus-visible { … }`). Delete them: they hide
-  or replace the focus ring of `elements/_focus.scss`.
+  or replace the focus ring of `elements/_focus.scss`. The color of the old outline must not be lost:
+
+  - Before deleting the rule, write down the color of its outline.
+  - If the site has its own focus color, set it as the `"focus"` token of `settings/_colors.scss`, in
+    the light theme, and in the dark theme if it is enabled.
+  - Check that this color has a contrast ratio of at least 3:1 with the adjacent backgrounds (WCAG 2.2,
+    criterion 1.4.11). If it does not, keep the token of Strateo and report the change of color.
+  - Check the focus with the keyboard (Tab key): the before and after screenshots do not show it.
+
 - **A root font size** (`html { font-size: 62.5%; }`). It shrinks every token, since they are in `rem`.
   Delete it, and convert the `rem` values of the old CSS (`1.6rem` → `1rem`).
 

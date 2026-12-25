@@ -190,8 +190,8 @@ never add responsive variants.
 
 To add Strateo to a project that already has styles, follow [MIGRATION.md](MIGRATION.md). Read the
 project and ask the user its questions before changing any file. The tokens then take the values of
-the site, and the old CSS waits in a `legacy` layer, replaced one component at a time. While `src/scss/legacy/` exists,
-the migration is not finished: never add new styles there.
+the site, and the old CSS waits in a `legacy` layer, replaced one component at a time. While
+`src/scss/legacy/` exists, the migration is not finished: never add new styles there.
 
 ## Lint
 
