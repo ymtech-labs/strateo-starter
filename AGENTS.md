@@ -6,7 +6,7 @@ Humans: see [README.md](README.md) and the documentation at
 
 Strateo CSS is a **Sass starter**, not a library: this project was created from it and its code now
 belongs to the project. Every file can be changed, including the example components. What must not
-change are the rules below. They are checked by `pnpm lint`.
+change are the rules below. Stylelint checks most of them.
 
 The rule of thumb: **BEM first, ITCSS to structure, Sass to share, utilities sparingly.**
 This is not a utility-first setup: never build an interface by stacking utility classes in HTML.
@@ -16,16 +16,22 @@ This is not a utility-first setup: never build an interface by stacking utility 
 1. Read the tokens in `src/scss/settings/`. A value you need probably exists already.
 2. Look at the example components in `src/scss/components/` for the expected structure.
 3. Decide the layer with the table below, then write the code.
-4. Run `pnpm lint` and fix every error. A task is not done while `pnpm lint` fails.
-5. Lint does not check the layout. When you can, render an HTML example in a browser at a mobile and
-   a desktop width, and check grid placement and wrapping.
+4. Run `pnpm lint:styles` and `pnpm format:check`, and fix every error. A task is not done while one
+   of them fails.
+5. Lint does not check the layout. When you can, render the page in a browser at 390px and 1440px
+   wide, and check grid placement, wrapping and horizontal overflow.
 
 ## Commands
 
+These are the commands of a project created from the starter. In an existing project, replace this
+block with the project's own commands.
+
 ```sh
 pnpm install          # Node.js 22+, pnpm 10
-pnpm lint             # Stylelint + Prettier check
+pnpm lint             # lint:styles + format:check
+pnpm lint:styles      # Stylelint
 pnpm lint:styles:fix  # Auto-fix what Stylelint can fix
+pnpm format:check     # Prettier check
 pnpm format           # Prettier
 pnpm build            # Compiles src/scss/main.scss to dist/strateo.css and dist/strateo.min.css
 pnpm dev              # Recompiles dist/strateo.css on every change
@@ -60,9 +66,9 @@ Most work is a **new component**:
 3. Nothing else is needed: `main.scss` loads every layer inside its native cascade layer.
 
 The example components (`button`, `card`, `badge`, `header`, `navigation`, `form`, `accordion`,
-`modal`, `skip-link`) are starting points, not a stable API. Adapt them to the project, or delete those it does not
-use: remove the file and its line in `_index.scss`. Reuse an existing component with a modifier
-before creating a near-duplicate.
+`modal`, `skip-link`) are starting points, not a stable API. Adapt them to the project, or delete those
+it does not use: remove the file and its line in `_index.scss`. Reuse an existing component with a
+modifier before creating a near-duplicate.
 
 ## Naming
 
@@ -72,6 +78,36 @@ before creating a near-duplicate.
 - In SCSS, every class selector starts with the configurable prefix: `.#{s.$prefix}menu-card`, never
   `.menu-card`. In HTML, write the compiled name: `menu-card` while `$prefix` is empty (the default).
 - File names, Sass members and comments are in English.
+
+## Layout objects
+
+- **Every simple column is an `o-stack`**, between components and inside them: never write
+  `flex-direction: column` with a `gap` by hand. Put the class next to the component's:
+  `<section class="hero o-stack">`. In the same way, use `o-grid` for grids and `o-container` for
+  centered, width-limited content.
+- **Set an object's custom property in SCSS, never in a `style` attribute.** The component on the
+  same element sets it, with a token for a gap:
+
+  ```scss
+  .#{s.$prefix}hero {
+    --#{s.$prefix}o-stack-gap: #{spacing(3)};
+
+    justify-content: center;
+  }
+  ```
+
+  Without a component on that element, use an existing modifier (`o-stack--lg`) or add one to the
+  object, for example in `objects/_grid.scss`:
+
+  ```scss
+  &--wide {
+    --#{s.$prefix}o-grid-min: 26rem;
+  }
+  ```
+
+- **Set the property on the object itself, not on an ancestor.** Every object declares its own default,
+  so a nested `o-stack` keeps the default gap whatever its parent sets. The same goes for
+  `--o-grid-min`, `--o-grid-gap` and `--o-container-max`.
 
 ## Tokens, not values
 
@@ -100,14 +136,17 @@ before creating a near-duplicate.
 - A color requested with no matching role (for example "orange" when only `warning` exists) is a
   design decision: add a semantic role (`promo`, `accent`…) to both color maps rather than
   stretching an unrelated role or inlining the value.
-- Colors adapt to the dark theme through `light-dark()`. Every color you add or change needs a value
-  in `$-default-colors-dark` too, and text on it (its `-contrast` role) must keep a contrast ratio of
-  at least 4.5:1: check both themes with a contrast checker (browser DevTools show the ratio). Never
-  add a dark-mode media query in a component.
+- Colors adapt to the dark theme through `light-dark()`, unless `$enable-dark-theme` is `false` in
+  `settings/_config.scss`. While it is on, every color you add or change needs a value in
+  `$-default-colors-dark` too. A light-only project skips the dark values.
+- Text on a color (its `-contrast` role) must keep a contrast ratio of at least 4.5:1, in both themes
+  when there are two: check it with a contrast checker (browser DevTools show the ratio). Never add a
+  dark-mode media query in a component.
 
 ## Components
 
-- A component owns all its styles: layout, spacing, typography, colors.
+- A component owns all its styles: layout, spacing, typography, colors. Simple columns and grids come
+  from the [layout objects](#layout-objects), which the component adjusts through their properties.
 - A recurring variant (featured, compact, vegetarian…) is a **modifier** of the block, not a new block
   and not a list of utilities.
 - Expose values a variant changes as local custom properties named after the block
@@ -145,41 +184,9 @@ never add responsive variants.
 
 ## Adopting Strateo in an existing project
 
-Migrating means rewriting the existing styles with the rules of this file, not copying old CSS into
-components. Migrate step by step and audit every existing rule:
-
-1. **Isolate what is not migrated yet.** Add two layers to `src/scss/_layers.scss`, after the
-   elements: `@layer generic, elements, vendor, legacy, objects, components, utilities;`
-   - `vendor`: third-party CSS (date picker, carousel, code highlighting…) is kept, not rewritten.
-     Load it inside its layer: `@layer vendor { @include meta.load-css("<path>"); }`. It then wins
-     over the reset and the element defaults, and components can still override it.
-   - `legacy`: the old project CSS waiting to be migrated, loaded the same way. Pages not migrated
-     keep their look, and migrated components win over it.
-
-   Never leave CSS outside the layers: unlayered styles beat every layer, components included.
-   If old class names collide with Strateo ones (`.card`, `.button`…), set `$prefix` in
-   `settings/_config.scss` (for example `st-`) before migrating.
-
-2. **One component or page at a time.** Delete the legacy rules a change replaces in that same
-   change. Start with the old reset and bare element rules (`a`, `h1`, `button`…): the `generic`
-   and `elements` layers replace them. The migration ends when `legacy` is empty: then remove the
-   layer and its declaration.
-3. **Layout first.** Replace hand-written grids, stacks and containers (`card-grid`, `wrapper`…)
-   with objects (`o-grid`, `o-stack`, `o-container`), using their modifiers or custom properties
-   for variants. A component keeps only its visual identity.
-4. **Map every raw value to a token.** Snap values close to the scale (`0.8rem` → `spacing(3)`) and
-   accept the small visual shift; add a map entry only for a value reused across components. Brand
-   colors and fonts are not snapped: they are the project's identity and go in the maps (see
-   [Tokens, not values](#tokens-not-values)).
-5. **Viewport units are raw values too.** On spacing, gaps and font sizes (`padding: 5vw`), use
-   `fluid($min, $max)`, which compiles to a `clamp()`, or document one justified disable per
-   occurrence. On dimensions they need nothing: `min-height: 100dvh`.
-6. **Replace project helpers with existing utilities** (`.visually-hidden` → `u-visually-hidden`).
-   A helper with no equivalent belongs to a component, or becomes a utility under the rules of
-   [Utilities](#utilities).
-7. **Delete every example component the project does not use**, and its `_index.scss` line.
-8. **Check the result.** `pnpm lint` passes. Compare screenshots before and after at mobile and
-   desktop widths, and list the intended differences.
+To add Strateo to a project that already has styles, follow [MIGRATION.md](MIGRATION.md). It keeps the
+old CSS in a `legacy` layer and replaces it one component at a time. While `src/scss/legacy/` exists,
+the migration is not finished: never add new styles there.
 
 ## Lint
 

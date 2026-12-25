@@ -28,6 +28,8 @@ pnpm format            # formate avec Prettier
    dans `src/scss/components/_index.scss`.
 4. Complétez `AGENTS.md` avec ce qui est propre au projet. Les agents de code le lisent avant
    d'écrire du CSS.
+5. Supprimez `MIGRATION.md` et la section d'`AGENTS.md` qui y renvoie : ils ne servent qu'à ajouter
+   Strateo à un projet existant.
 
 ## Utiliser les styles
 
@@ -53,9 +55,7 @@ import './scss/main.scss'; // ou le chemin relatif vers src/scss/main.scss
 | Astro            | Le layout principal : `import '../scss/main.scss';`         |
 | SvelteKit        | `src/routes/+layout.svelte` : `import '../scss/main.scss';` |
 
-Pour ajouter ces styles à un projet existant, copiez `src/scss/`, `stylelint/`,
-`stylelint.config.js`, `prettier.config.js` et `AGENTS.md`, puis les dépendances de développement
-de `package.json`.
+Pour ajouter ces styles à un projet existant, suivez [MIGRATION.md](MIGRATION.md).
 
 ## Documentation
 
