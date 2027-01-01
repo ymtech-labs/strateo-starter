@@ -16,9 +16,10 @@ This file is only needed during the migration. A project created from the starte
 
 ### Take the "before" screenshots
 
-Capture every page at **390×844** and **1440×900**, and keep the images out of the commits. The script
-below also loads the `loading="lazy"` images, which a plain full-page capture leaves blank, and
-measures horizontal overflow. It lives in its own folder, next to the project:
+Capture every page at **390×844** and **1440×900**, the two sizes to compare, and keep the images out of
+the commits. The script below also covers 320px and 1920px, to catch problems at the extremes. It loads
+the `loading="lazy"` images, which a plain full-page capture leaves blank, and measures horizontal
+overflow. It lives in its own folder, next to the project:
 
 ```sh
 mkdir ../strateo-capture && cd ../strateo-capture
@@ -31,8 +32,10 @@ pnpm init && pnpm add playwright && pnpm exec playwright install chromium
 import { chromium } from 'playwright';
 
 const VIEWPORTS = [
+  { width: 320, height: 568 },
   { width: 390, height: 844 },
   { width: 1440, height: 900 },
+  { width: 1920, height: 1080 },
 ];
 
 const [label, ...urls] = process.argv.slice(2);
@@ -109,13 +112,16 @@ effect of Strateo.
 Count the values of the old styles (adapt the path and the extensions):
 
 ```sh
-grep -rhoE '(font-size|line-height|padding|margin|gap|border-radius|max-width)[a-z-]*: *[^;]+' src/styles \
+grep -rhoE '(font-size|line-height|(min-|max-)?height|padding|margin|gap|border-radius|max-width)[a-z-]*: *[^;]+' src/styles \
   | sort | uniq -c | sort -rn
 ```
 
 Replace each custom property or variable with its value, and convert everything to px. For a value in
 `em`, `vh`, `vw` or `clamp()`, measure the rendered size at both widths. List the colors, the fonts
 and the breakpoints too, and check whether the site has a dark theme.
+
+Measure the rendered size of every heading as well: a size that comes from the browser does not appear in
+the CSS.
 
 Then sort the values:
 
@@ -128,24 +134,40 @@ and treat the others as isolated. One token per old value would only rename the 
 
 ## 2. Ask, then wait
 
-Ask all the questions **in one message**, in the language of the user, then stop until they answer. If
-you cannot ask during the task, end it with the questions. Do not ask what the code already tells
-you: with each question, give what you found and what you recommend.
+Ask the questions **one at a time**, in the language of the user:
 
-| Question                                                                             | Recommend by default                                                         |
-| ------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------- |
-| **Scope:** the whole site or one page first? One pull request or several?            | Small site: everything in one. Large site: one pull request per page         |
-| **Fidelity:** keep the design as it is, or accept to harmonize it?                   | Keep it: only isolated values move                                           |
-| **Tokens:** "I found these sizes, spacings and radii. I keep these and round those." | The list of step 1, with the number of uses and the token each value goes to |
-| **Identity:** which colors, fonts and heading sizes must not change?                 | The ones you found, by name and value                                        |
-| **Mobile:** do large headings keep their size at 390px, or shrink?                   | Keep the size, except for headings that overflow: name them                  |
-| **Dark theme:** the site has none. Is one planned? _(Skip it if the site has one.)_  | No: turn it off now, and add it later as a separate task                     |
+1. Choose the questions of the table that apply to the project. Do not ask what the code already tells
+   you.
+2. Before the first one, say how many there are, and that "do your best" accepts every remaining
+   recommendation.
+3. Number each question: "Question 2 of 6". Give what you found, what you recommend and why, then two or
+   three possible answers. If your tool can show choices to click, use it.
+4. Wait for the answer before asking the next question. If an answer changes a later question, adapt it.
+   If it makes one useless, skip it and say so.
 
-- "Do your best" means yes to every recommendation. An unanswered question does not: ask it again.
-- Sum up the answers in a short plan: scope, token values, values that will be rounded, what must not
-  change. Wait for the user to approve it, then start step 3. If they said "do your best", show the plan
-  and start.
+If you can only send one message, or if the user asks for it, send all the questions together, numbered.
+If you cannot ask during the task, end it with the questions.
+
+| Question                                                                                                        | Recommend by default                                                       |
+| --------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| **Scope:** the whole site or one page first? One pull request or several? _(Skip it if the site has one page.)_ | Small site: everything in one. Large site: one pull request per page       |
+| **Fidelity:** keep the design as it is, or accept to harmonize it?                                              | Keep it: only isolated values move. Name the existing defects to fix       |
+| **Identity:** which colors, fonts and heading sizes must not change?                                            | The ones you found, by name and value                                      |
+| **Text sizes:** "I found these sizes. I keep these and round those."                                            | The list of step 1, with the number of uses and the new size of each value |
+| **Spacing and radii:** same question, for these values.                                                         | Same method                                                                |
+| **Mobile:** do large headings keep their size at 390px, or shrink?                                              | Keep the size, except for headings that overflow: name them                |
+| **Dark theme:** the site has none. Is one planned? _(Skip it if the site has one.)_                             | No: turn it off now, and add it later as a separate task                   |
+
+- "Do your best" means yes to every remaining recommendation. An unanswered question does not: ask it
+  again.
+- After the last answer, sum up in a short plan: scope, token values, values that will be rounded, what
+  must not change, and what the new sizes will visibly change, such as a menu that wraps onto one more
+  line. Wait for the user to approve it, then start step 3. If they said "do your best", show the plan and
+  start.
 - Copy the plan into the description of the pull request.
+
+From now on, note each problem as you meet it, for the [report](#9-report): it is easy to forget once it
+is solved.
 
 ## Allowed visual differences
 
@@ -213,7 +235,7 @@ an entry only when no name is left for a value to keep, and keep each scale in a
 | Font sizes                 | `_typography.scss`  | `"base"` is the size of the old `body`, usually `(16px, 16px)`. Then place the other sizes to keep, from `"xs"` to `"4xl"` |
 | Spacing                    | `_spacing.scss`     | Replace the nearest step (`3: 0.8rem`), or add one if none is close (`22: 5.5rem`)                                         |
 | Radii, shadows, containers | `_tokens.scss`      | Same method                                                                                                                |
-| Breakpoints                | `_breakpoints.scss` | The widths where the old layout changes, in `em`                                                                           |
+| Breakpoints                | `_breakpoints.scss` | The widths where the old layout changes, in `em`, only if a component will use them in a media query                       |
 
 Once a spacing step is changed, its key is only a rank, no longer a multiple of 4px: correct the comment at
 the top of `_spacing.scss`.
@@ -315,6 +337,10 @@ is loaded first, any rule of the old CSS still wins:
 
 :where(:root) {
   accent-color: revert;
+}
+
+:where(html:focus-within) {
+  scroll-behavior: revert;
 }
 
 :where(body, h1, h2, h3, h4, h5, h6, p, figure, blockquote, dl, dd, pre, hr) {
@@ -454,7 +480,9 @@ Some old rules win over the new components, even from the `legacy` layer:
   - If the site has its own focus color, set it as the `"focus"` token of `settings/_colors.scss`, in
     the light theme, and in the dark theme if it is enabled.
   - Check that this color has a contrast ratio of at least 3:1 with the adjacent backgrounds (WCAG 2.2,
-    criterion 1.4.11). If it does not, keep the token of Strateo and report the change of color.
+    criterion 1.4.11). If it fails on every background, keep the token of Strateo and report the change
+    of color. If it fails on one background only, keep the color of the site and adapt the components
+    placed on that background with `focus-ring($color: …)`.
   - Check the focus with the keyboard (Tab key): the before and after screenshots do not show it.
 
 - **A root font size** (`html { font-size: 62.5%; }`). It shrinks every token, since they are in `rem`.
@@ -482,6 +510,17 @@ Rewrite the component, rename its classes in the HTML and the JavaScript, and de
   gets, so the old breakpoints no longer apply. Set `--o-grid-min` to get the same number of columns as
   before at 390px and 1440px, and look at the widths in between. If the columns must change at an exact
   width, write the media query in the component.
+
+  Check 1920px and 2560px too: `o-grid` keeps adding columns on large screens. To stop at three, never let
+  a column be narrower than a third of the grid, gaps excluded:
+
+  ```scss
+  --o-grid-min: max(26rem, (100% - 2 * var(--o-grid-gap)) / 3);
+  ```
+
+  This needs a single gap value. If `--o-grid-gap` holds two, for the rows and the columns, write the
+  column one in the formula instead.
+
 - **Helpers:** replace them with existing utilities (`.visually-hidden` → `u-visually-hidden`). A
   helper with no equivalent belongs to a component, or becomes a utility under the rules of
   [Utilities](AGENTS.md#utilities).
@@ -500,14 +539,16 @@ page would change.
 
 Keep the starter's `generic` and `elements` layers as they are, and correct their effects:
 
-| Effect without the old global rules       | Correction                                               |
-| ----------------------------------------- | -------------------------------------------------------- |
-| Bullets and indents come back on lists    | `role="list"` on the `<ul>` or `<ol>`, in the HTML       |
-| Links are underlined                      | `text-decoration: none` in the component, never globally |
-| Headings take the `elements` sizes        | `font-size` token in the component                       |
-| Text fields get a width, padding, borders | Set the old look in the form component                   |
-| Images become blocks                      | Place them with the component or an object               |
-| Long words break in narrow columns        | Give the column enough width                             |
+| Effect without the old global rules       | Correction                                                       |
+| ----------------------------------------- | ---------------------------------------------------------------- |
+| Bullets and indents come back on lists    | `role="list"` on the `<ul>` or `<ol>`, in the HTML               |
+| Links are underlined                      | `text-decoration: none` in the component, never globally         |
+| Headings take the `elements` sizes        | `font-size` token in the component                               |
+| Headings get a line height of 1.2         | `line-height` token in the component                             |
+| Lines break at other words                | Accept it and list it, or set `text-wrap: wrap` in the component |
+| Text fields get a width, padding, borders | Set the old look in the form component                           |
+| Images become blocks                      | Place them with the component or an object                       |
+| Long words break in narrow columns        | Give the column enough width                                     |
 
 ### Values
 
@@ -543,9 +584,38 @@ little room for the content, take a smaller first step and list the difference.
 4. Run the project's checks, `pnpm lint:styles` and the production build.
 5. Take the screenshots again at the same sizes, compare, and list every difference beyond the
    [limits](#allowed-visual-differences) with its reason.
-6. Check that no page overflows horizontally, at 390px, at 1440px and at a few widths in between. The
-   capture script reports it for the first two.
-7. Delete the `../strateo-capture` folder, `MIGRATION.md` and the section of `AGENTS.md` that links to it.
+6. Check that no page overflows horizontally, at 320px, 390px, 1440px, 1920px and at a few widths in
+   between. The capture script reports it for the first four.
+7. Write the [report](#9-report) now, outside the project and `../strateo-capture`: the next point deletes
+   that folder and these instructions.
+8. Delete the `../strateo-capture` folder, `MIGRATION.md` and the section of `AGENTS.md` that links to it.
+
+## 9. Report
+
+**Always end the migration with a report, without waiting for the user to ask for it.** Write it before
+deleting this file, then send it in your reply, in the language of the user, once the pull request is
+open. Do not commit it.
+
+Rely on facts: file and line, command, value before and after. Separate what you checked from what you
+assume, and write "not tested" when it applies.
+
+Always include:
+
+1. **Result:** what is migrated, what is not, what is left in `legacy`, and the result of the lint, the
+   build and the tests.
+2. **Tokens:** changed or added, with the old and new values. Rounded values, with the difference in px.
+3. **Rendering:** every visible difference at 390px and 1440px. Large headings on mobile, line breaks,
+   horizontal overflow, keyboard focus, contrast.
+
+Only if you met a problem, add what applies. Do not invent one to fill a section:
+
+- **Guide:** for each problem, the step, what the guide says, what you did instead and the text you
+  propose. Include the instructions you did not follow, and the questions that were useless, unclear or
+  missing.
+- **Fixes:** a table with the problem, its severity (blocking, annoying, minor), the file and the fix.
+  Separate the defects of Strateo, and what it lacks for this project, from those of the project.
+
+If the report shows a difference that the pull request does not mention, add it to its description.
 
 ## Commits and pull request
 

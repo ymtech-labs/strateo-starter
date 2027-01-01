@@ -162,7 +162,7 @@ modifier before creating a near-duplicate.
 - Keyboard focus is global: `elements/_focus.scss` draws the same ring on every `:focus-visible`
   element. A component may adapt it, for example with `@include focus-ring($offset: -2px)`, but never
   removes it.
-- The skip link is the `skip-link` component, placed first in `<body>`. It uses `z(skip-link)`, above
+- The skip link is the `skip-link` component, the first link of the page. It uses `z(skip-link)`, above
   `z(header)`. Do not use `u-visually-hidden-focusable` for it: once focused, the link goes back into
   the flow and a fixed header covers it.
 - Mobile-first: `@include media-up(md)`. Use `container: <name> / inline-size` and
