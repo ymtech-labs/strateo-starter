@@ -356,6 +356,11 @@ is loaded first, any rule of the old CSS still wins:
   border: revert;
 }
 
+::selection {
+  color: revert;
+  background-color: revert;
+}
+
 :where(a) {
   color: revert;
   text-decoration-thickness: revert;

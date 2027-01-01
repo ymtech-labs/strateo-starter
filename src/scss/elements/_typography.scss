@@ -72,7 +72,8 @@ $-heading-sizes: (
   border-block-start: 1px solid color(border);
 }
 
-:where(::selection) {
+// `:where()` does not accept pseudo-elements: it would drop the whole rule.
+::selection {
   color: color(primary-contrast);
   background-color: color(primary);
 }
