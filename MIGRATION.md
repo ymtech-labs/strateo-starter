@@ -211,6 +211,11 @@ pnpm dlx degit ymtech-labs/strateo-starter ../strateo-tmp
 | `prettier` package, `format*` scripts          | Only if the project does not have them                   |
 | `README.md`, `package.json`, `build` and `dev` | Never: the project keeps its own                         |
 
+- Copy the Strateo skills from `.agents/skills/` to the project's `.agents/skills/`, preserving
+  existing unrelated skills. If a same-named skill already exists, merge it with the project's
+  approval instead of overwriting it. Adapt the paths and commands if the project uses different ones.
+  Remove `migrate-to-strateo` when deleting this guide and its `AGENTS.md` section at the end of the
+  migration. Keep the three everyday skills.
 - If the project keeps its Prettier configuration, format the copied files with it.
 - `pnpm lint` stays the project's own command (often ESLint). Add `pnpm lint:styles` to the CI, next to
   the other checks, and `"*.scss": ["stylelint --fix", "prettier --write"]` to lint-staged if the

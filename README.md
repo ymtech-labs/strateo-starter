@@ -2,7 +2,7 @@
 
 Styles SCSS créés à partir de [Strateo CSS](https://ymtech-labs.github.io/strateo-starter/) :
 architecture ITCSS, composants BEM, design tokens et garde-fous Stylelint. Tout ce dossier appartient
-au projet : tokens, composants d'exemple et `AGENTS.md` sont faits pour être modifiés.
+au projet : tokens, composants d'exemple, `AGENTS.md` et skills sont faits pour être modifiés.
 
 **BEM d'abord, ITCSS pour structurer, SCSS pour mutualiser, utilitaires avec parcimonie.**
 
@@ -28,8 +28,8 @@ pnpm format            # formate avec Prettier
    dans `src/scss/components/_index.scss`.
 4. Complétez `AGENTS.md` avec ce qui est propre au projet. Les agents de code le lisent avant
    d'écrire du CSS.
-5. Supprimez `MIGRATION.md` et la section d'`AGENTS.md` qui y renvoie : ils ne servent qu'à ajouter
-   Strateo à un projet existant.
+5. Supprimez `MIGRATION.md`, la skill `.agents/skills/migrate-to-strateo/` et la section d'`AGENTS.md`
+   qui y renvoie : ils ne servent qu'à ajouter Strateo à un projet existant.
 
 ## Utiliser les styles
 
@@ -56,6 +56,13 @@ import './scss/main.scss'; // ou le chemin relatif vers src/scss/main.scss
 | SvelteKit        | `src/routes/+layout.svelte` : `import '../scss/main.scss';` |
 
 Pour ajouter ces styles à un projet existant, suivez [MIGRATION.md](MIGRATION.md).
+
+## Agents de code
+
+Les trois skills de travail courant sont dans `.agents/skills/` : `create-component`,
+`manage-design-tokens` et `compose-layout`. Un agent compatible les charge selon la tâche. Les autres
+agents peuvent lire directement les fichiers `SKILL.md` référencés dans `AGENTS.md`. Les règles et les
+vérifications d'`AGENTS.md` restent obligatoires.
 
 ## Documentation
 

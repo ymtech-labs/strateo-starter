@@ -11,6 +11,15 @@ change are the rules below. Stylelint checks most of them.
 The rule of thumb: **BEM first, ITCSS to structure, SCSS to share, utilities sparingly.**
 This is not a utility-first setup: never build an interface by stacking utility classes in HTML.
 
+## Skills
+
+Read the skill that matches the task before making changes. If skills are not discovered automatically,
+read the linked `SKILL.md` directly. The rules in this file still apply to every task.
+
+- [create-component](.agents/skills/create-component/SKILL.md): create, extend or remove a BEM component.
+- [manage-design-tokens](.agents/skills/manage-design-tokens/SKILL.md): adapt the design tokens or themes.
+- [compose-layout](.agents/skills/compose-layout/SKILL.md): compose layouts with Strateo objects.
+
 ## Before writing CSS
 
 1. Read the tokens in `src/scss/settings/`. A value you need probably exists already.
@@ -48,27 +57,12 @@ pnpm dev              # Recompiles dist/strateo.css on every change
 | A piece of interface (card, banner, menu…) | `components` | `src/scss/components/` | `.block__element--modifier`  |
 | A one-off adjustment on a single page      | `utilities`  | existing `u-` classes  | `.u-name`                    |
 
-Most work is a **new component**:
-
-1. Create `src/scss/components/_<name>.scss`, starting with:
-
-   ```scss
-   @use '../settings' as s;
-   @use '../tools' as *;
-
-   .#{s.$prefix}menu-card {
-     // ...
-   }
-   ```
-
-2. Register it at the end of the list in `src/scss/components/_index.scss`:
-   `@include meta.load-css("<name>");`
-3. Nothing else is needed: `main.scss` loads every layer inside its native cascade layer.
+Register every new component in `src/scss/components/_index.scss`, inside the `@layer components` block,
+and remove its registration when deleting it. Reuse an existing component with a modifier before creating a near-duplicate.
 
 The example components (`button`, `card`, `badge`, `header`, `navigation`, `form`, `accordion`,
-`modal`, `skip-link`) are starting points, not a stable API. Adapt them to the project, or delete those
-it does not use: remove the file and its line in `_index.scss`. Reuse an existing component with a
-modifier before creating a near-duplicate.
+`modal`, `skip-link`) are starting points, not a stable API. Adapt or remove them as needed. Follow
+[create-component](.agents/skills/create-component/SKILL.md) for the procedure.
 
 ## Naming
 
@@ -81,70 +75,32 @@ modifier before creating a near-duplicate.
 
 ## Layout objects
 
-- **Every simple column is an `o-stack`**, between components and inside them: never write
-  `flex-direction: column` with a `gap` by hand. Put the class next to the component's:
-  `<section class="hero o-stack">`. In the same way, use `o-grid` for grids and `o-container` for
-  centered, width-limited content.
-- **Set an object's custom property in SCSS, never in a `style` attribute.** The component on the
-  same element sets it, with a token for a gap:
-
-  ```scss
-  .#{s.$prefix}hero {
-    --#{s.$prefix}o-stack-gap: #{spacing(3)};
-
-    justify-content: center;
-  }
-  ```
-
-  Without a component on that element, use an existing modifier (`o-stack--lg`) or add one to the
-  object, for example in `objects/_grid.scss`:
-
-  ```scss
-  &--wide {
-    --#{s.$prefix}o-grid-min: 26rem;
-  }
-  ```
-
-- **Set the property on the object itself, not on an ancestor.** Every object declares its own default,
-  so a nested `o-stack` keeps the default gap whatever its parent sets. The same goes for
-  `--o-grid-min`, `--o-grid-gap` and `--o-container-max`.
+- Every simple column is an `o-stack`, between components and inside them: never write
+  `flex-direction: column` with a `gap` by hand. Use `o-grid` for grids and `o-container` for centered,
+  width-limited content.
+- Set an object's custom property in SCSS, never in a `style` attribute. The component on the same
+  element sets it, with a token for a gap. Without a component, reuse or add an object modifier.
+- Set the property on the object itself, not on an ancestor: nested objects declare their own defaults.
+- Follow [compose-layout](.agents/skills/compose-layout/SKILL.md) for the workflow and examples.
 
 ## Tokens, not values
 
-- Read tokens through the tools, which compile to `var(--…)` and fail the build on a typo:
-
-  | Tool                   | Example             | Compiles to            |
-  | ---------------------- | ------------------- | ---------------------- |
-  | `color($name)`         | `color(surface)`    | `var(--color-surface)` |
-  | `spacing($step)`       | `spacing(4)`        | `var(--spacing-4)`     |
-  | `z($layer)`            | `z(modal)`          | `var(--z-modal)`       |
-  | `token($group, $name)` | `token(radius, md)` | `var(--radius-md)`     |
-
-  Groups for `token()`: `radius`, `shadow`, `font-family`, `font-size`, `font-weight`,
-  `line-height`, `container`, `duration`, `ease`.
-
-- Names that start with a digit need quotes, because SCSS reads `3xl` as a number:
-  `token(font-size, "3xl")`, and the same for `"2xl"` and `"4xl"`.
-
+- Use the SCSS tools `color($name)`, `spacing($step)`, `z($layer)` and `token($group, $name)`.
+  They compile to prefixed custom properties and fail the build on a typo. Never write a token
+  custom property such as `var(--color-primary)` by hand.
+- Groups for `token()`: `radius`, `shadow`, `font-family`, `font-size`, `font-weight`, `line-height`,
+  `container`, `duration`, `ease`. Quote digit-leading names, such as `token(font-size, "3xl")`.
 - Never hard-code colors, spacing, radii, shadows, font families, font sizes, durations or z-index.
-  Stylelint rejects them (`scale-unlimited/declaration-strict-value`). Allowed raw values: `0`, `auto`,
-  `none`, `normal`, `currentcolor`, `transparent`, CSS-wide keywords, border widths such as `1px`,
-  and unitless ratios such as `line-height: 1.5` or `aspect-ratio: 4 / 3`.
-- A value is missing or the project has its own identity (brand color, font)? Edit the default maps
-  in `src/scss/settings/` directly, for example `$-default-colors` in `_colors.scss`: this copy
-  belongs to the project. The `@use "settings" with (...)` syntax shown in some comments is only for
-  loading the starter from outside, without editing it. Do not create a token for a
-  value used once: derive it, e.g. `calc(#{spacing(1)} / 2)`.
-- Do not write `var(--color-primary)` by hand in SCSS: it ignores the prefix. Use `color(primary)`.
-- A color requested with no matching role (for example "orange" when only `warning` exists) is a
-  design decision: add a semantic role (`promo`, `accent`…) to both color maps rather than
-  stretching an unrelated role or inlining the value.
-- Colors adapt to the dark theme through `light-dark()`, unless `$enable-dark-theme` is `false` in
-  `settings/_config.scss`. While it is on, every color you add or change needs a value in
-  `$-default-colors-dark` too. A light-only project skips the dark values.
-- Text on a color (its `-contrast` role) must keep a contrast ratio of at least 4.5:1, in both themes
-  when there are two: check it with a contrast checker (browser DevTools show the ratio). Never add a
-  dark-mode media query in a component.
+  Stylelint rejects them (`scale-unlimited/declaration-strict-value`). Allowed raw values: `0`,
+  `auto`, `none`, `normal`, `currentcolor`, `transparent`, CSS-wide keywords, border widths such as
+  `1px`, and unitless ratios such as `line-height: 1.5` or `aspect-ratio: 4 / 3`.
+- Adapt the existing default maps in `src/scss/settings/` directly. Reuse semantic roles, add a new
+  role when none fits, and derive one-off values rather than creating a token for a single use.
+- Colors adapt through `light-dark()` unless `$enable-dark-theme` is `false` in `settings/_config.scss`.
+  When dark mode is enabled, every color change needs a matching value in `$-default-colors-dark`.
+  Text on a color (its `-contrast` role) must keep at least 4.5:1 contrast in both enabled themes.
+  Never add a dark-mode media query in a component.
+- Follow [manage-design-tokens](.agents/skills/manage-design-tokens/SKILL.md) when changing token maps.
 
 ## Components
 
@@ -152,12 +108,10 @@ modifier before creating a near-duplicate.
   from the [layout objects](#layout-objects), which the component adjusts through their properties.
 - A recurring variant (featured, compact, vegetarian…) is a **modifier** of the block, not a new block
   and not a list of utilities.
-- Expose values a variant changes as local custom properties named after the block
-  (`--menu-card-accent`, no prefix) and let the modifiers set them. See `_button.scss` and
-  `_badge.scss`. Native color functions on tokens are fine: `color-mix(in oklch, #{color(primary)} 8%,
-#{color(background)})`.
-- When a modifier must change an element, prefer a custom property the element reads. Otherwise
-  write `&--chef &__title` inside the block, never a nested `.menu-card__title` selector.
+- Expose values a variant changes as local custom properties named after the block (no configurable
+  prefix). Let modifiers set them, and prefer a custom property over targeting an element directly.
+  Otherwise use `&--chef &__title`, never a nested literal element selector. See the
+  [create-component](.agents/skills/create-component/SKILL.md) skill for examples.
 - Compose existing components in HTML (a `badge` inside the card) instead of copying their styles.
 - Keyboard focus is global: `elements/_focus.scss` draws the same ring on every `:focus-visible`
   element. A component may adapt it, for example with `@include focus-ring($offset: -2px)`, but never
@@ -188,9 +142,10 @@ never add responsive variants.
 
 ## Adopting Strateo in an existing project
 
-To add Strateo to a project that already has styles, follow [MIGRATION.md](MIGRATION.md). Read the
-project and ask the user its questions before changing any file. The tokens then take the values of
-the site, and the old CSS waits in a `legacy` layer, replaced one component at a time. While
+To add Strateo to a project that already has styles, use
+[migrate-to-strateo](.agents/skills/migrate-to-strateo/SKILL.md) and follow [MIGRATION.md](MIGRATION.md).
+Read the project and ask the user its questions before changing any file. The tokens then take the
+values of the site, and the old CSS waits in a `legacy` layer, replaced one component at a time. While
 `src/scss/legacy/` exists, the migration is not finished: never add new styles there.
 
 ## Lint
