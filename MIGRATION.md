@@ -12,6 +12,26 @@ This file is only needed during the migration. A project created from the starte
 **Do not change any file of the project before the user has answered the questions of
 [step 2](#2-ask-then-wait).** Step 1 only reads the project.
 
+## Which case is it?
+
+Read the project, then choose the case. Only the full migration goes through every step:
+
+| What you find                                  | Case           | What to do                                                                                                                                 |
+| ---------------------------------------------- | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| The project was created from the starter       | New project    | Nothing to copy: delete this file, `.agents/skills/migrate-to-strateo/` and the section of `AGENTS.md` that links to them                  |
+| An application without styles of its own       | New project    | Ask for its colors and fonts, then follow steps [3](#3-copy-the-files), [4](#4-align-the-tokens) and [5](#5-connect-the-bundler) only      |
+| Existing styles that Strateo will replace      | Full migration | Follow steps 1 to 9. The styles end up in `src/scss/`                                                                                      |
+| Existing styles that stay, with Strateo beside | Side by side   | Follow [Side by side](#side-by-side-keep-the-existing-styles) instead of the steps. Strateo goes in a folder such as `src/styles/strateo/` |
+
+The demo styles of a framework template do not count as existing styles.
+
+If the project has styles and the user has not said whether they stay, ask before anything else. Give
+what you found and recommend:
+
+- **Full migration** when the project owns its CSS and can change it: one system to maintain at the end.
+- **Side by side** when the styles come from elsewhere (CMS theme, Bootstrap, widget on the page of a
+  third party), or when nobody plans to rewrite them.
+
 ## 1. Look at the project
 
 ### Take the "before" screenshots
@@ -627,3 +647,50 @@ If the report shows a difference that the pull request does not mention, add it 
 Work on one branch and open one pull request, with one commit per step and per component:
 `refactor(styles): migrate the hero component`. On a large site, one pull request per page is
 possible.
+
+## Side by side: keep the existing styles
+
+The existing CSS stays where it is, and Strateo gets its own folder. There is no `legacy` layer and
+nothing to rewrite. The example below uses `src/styles/strateo/`: adapt it to the project.
+
+1. **Ask, then wait.** Before changing any file, agree with the user on the folder, the prefix, the
+   colors and fonts to put in the tokens, and the layers to load (point 5). Take the
+   ["before" screenshots](#take-the-before-screenshots).
+2. **Copy the files** as in [step 3](#3-copy-the-files), with these differences:
+   - `src/scss/` goes to `src/styles/strateo/`.
+   - In `stylelint.config.js`, replace `src/scss/` with `src/styles/strateo/` in every `files` entry.
+     Otherwise the lint rejects the raw values of the starter itself.
+   - If the project already has a Stylelint configuration, keep it for the existing styles and ask
+     before merging the two. If it has none, add the existing styles to `ignoreFiles`.
+   - In `AGENTS.md`, replace `src/scss/` with `src/styles/strateo/` and the commands with those of the
+     project. Say which folder holds the existing styles, and that new components go in
+     `src/styles/strateo/components/`.
+   - In the everyday skills copied to `.agents/skills/`, replace `src/scss/` in the same way.
+   - Do not copy `MIGRATION.md` or `.agents/skills/migrate-to-strateo/`, and remove the section of
+     `AGENTS.md` that links to them.
+3. **Set a prefix** in `src/styles/strateo/settings/_config.scss`, such as `"st-"`. Without it, a `.card` of
+   the project and the one of Strateo apply to the same element.
+4. **Align the tokens** with the identity of the site, as in [step 4](#4-align-the-tokens).
+5. **Load Strateo** once, from the main stylesheet of the project. Install the SCSS compiler as in
+   [step 5](#5-connect-the-bundler) if the project has none:
+
+   ```scss
+   // src/styles/main.scss
+   @use 'strateo/main';
+   ```
+
+   The `generic` and `elements` layers style bare HTML elements, so they can move what the existing CSS
+   left to the browser. If the project has its own element styles, leave `elements` out and load the other
+   layers one by one: `strateo/generic`, `strateo/objects`, `strateo/components`, `strateo/utilities`.
+
+6. **Protect the components from the global rules of the project.** CSS outside any layer beats every
+   Strateo layer, whatever the prefix: a reset such as `* { padding: 0; }` removes the padding of
+   `.st-button`. Move only the reset and the bare element rules to a `base` layer, declared in
+   `src/styles/strateo/_layers.scss`:
+   `@layer generic, elements, base, objects, components, utilities;`
+
+   If that CSS cannot be edited, load it in this layer as in
+   [Load it in a layer](#load-it-in-a-layer), or tell the user which components it changes.
+
+7. **Check.** Run the project's checks, `pnpm lint:styles` and the production build. Take the screenshots
+   again: the existing pages must not have moved. Then delete `../strateo-tmp` and `../strateo-capture`.

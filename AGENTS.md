@@ -6,7 +6,9 @@ Humans: see [README.md](README.md) and the documentation at
 
 Strateo CSS is an **SCSS starter**, not a library: this project was created from it and its code now
 belongs to the project. Every file can be changed, including the example components. What must not
-change are the rules below. Stylelint checks most of them.
+change are the rules below. Stylelint checks most of them. Nothing updates this copy automatically:
+never replace the project's files with those of a newer starter. If the user wants a change from it,
+apply that change by hand.
 
 The rule of thumb: **BEM first, ITCSS to structure, SCSS to share, utilities sparingly.**
 This is not a utility-first setup: never build an interface by stacking utility classes in HTML.
@@ -147,6 +149,17 @@ To add Strateo to a project that already has styles, use
 Read the project and ask the user its questions before changing any file. The tokens then take the
 values of the site, and the old CSS waits in a `legacy` layer, replaced one component at a time. While
 `src/scss/legacy/` exists, the migration is not finished: never add new styles there.
+
+Recognize the case before copying anything. Strateo is never installed as a package:
+
+| What you find                                                        | Case           | Where the styles go                                             |
+| -------------------------------------------------------------------- | -------------- | --------------------------------------------------------------- |
+| A project created from the starter, or an application without styles | New project    | `src/scss/`                                                     |
+| Existing styles that Strateo will replace                            | Full migration | `src/scss/`, with the old CSS in `src/scss/legacy/` for a while |
+| Existing styles that stay (CMS theme, Bootstrap, large application)  | Side by side   | A separate folder, such as `src/styles/strateo/`                |
+
+The code does not tell the last two apart: if the user has not said which one they want, ask.
+[Which case is it?](MIGRATION.md#which-case-is-it) gives the steps of each one.
 
 ## Lint
 
