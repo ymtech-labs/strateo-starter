@@ -1,0 +1,47 @@
+# Strateo CSS
+
+> Starter SCSS ITCSS/BEM conçu pour guider les agents de code : design tokens, composants BEM d’exemple et quelques utilitaires.
+
+Le style vit dans des composants BEM écrits en SCSS, rangés par couche ITCSS et alimentés par des design tokens. Les classes utilitaires `u-` ne servent qu’aux ajustements ponctuels. Un projet Strateo est créé à partir du dépôt ymtech-labs/strateo-starter : son fichier AGENTS.md donne les règles à suivre. Avant de générer du CSS, lire aussi « Philosophie » et « Architecture », puis réutiliser les tokens, fonctions et mixins de la référence plutôt que des valeurs en dur. Catalogue des tokens au format JSON : `tokens.json`, à la racine de ce site.
+
+## Table of Contents
+
+### Prise en main
+
+- [Pourquoi partir de Strateo ?](/strateo-starter/guide/why-strateo.md)
+- [Démarrer](/strateo-starter/guide/getting-started.md)
+- [Commandes](/strateo-starter/guide/commands.md)
+- [Garde-fous Stylelint](/strateo-starter/guide/linting.md)
+- [Agents de code](/strateo-starter/guide/coding-agents.md)
+
+### Concepts
+
+- [Philosophie](/strateo-starter/guide/philosophy.md)
+- [Architecture](/strateo-starter/guide/architecture.md)
+- [Personnalisation](/strateo-starter/guide/customization.md)
+- [Imports à la carte](/strateo-starter/guide/selective-imports.md)
+
+### Composants
+
+- [Accordion](/strateo-starter/components/accordion.md)
+- [Badge](/strateo-starter/components/badge.md)
+- [Button](/strateo-starter/components/button.md)
+- [Card](/strateo-starter/components/card.md)
+- [Form](/strateo-starter/components/form.md)
+- [Header](/strateo-starter/components/header.md)
+- [Modal](/strateo-starter/components/modal.md)
+- [Navigation](/strateo-starter/components/navigation.md)
+- [Skip link](/strateo-starter/components/skip-link.md)
+
+### Référence
+
+- [Design tokens](/strateo-starter/reference/tokens.md)
+- [Objets](/strateo-starter/reference/objects.md)
+- [Utilitaires](/strateo-starter/reference/utilities.md)
+- [Fonctions](/strateo-starter/reference/functions.md)
+- [Mixins](/strateo-starter/reference/mixins.md)
+
+### Projet
+
+- [Feuille de route](/strateo-starter/roadmap.md)
+
