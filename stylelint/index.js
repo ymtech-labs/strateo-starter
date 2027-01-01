@@ -9,11 +9,13 @@
  *   `u-` ITCSS namespaces and the `is-` / `has-` state classes.
  * - Design tokens instead of hard-coded values for colors, spacing, radii,
  *   shadows, font sizes, durations and z-index.
+ * - Nothing outside the `@layer` block in the `_index.scss` of a layer.
  * - No SCSS `@import`, no id selectors, shallow nesting and low specificity.
  *
  * Formatting is left to Prettier and property order to the project
  * (`stylelint-config-clean-order` is a good default).
  */
+import layerIndex, { RULE_NAME as LAYER_INDEX } from './layer-index.js';
 
 const KEBAB = '[a-z][a-z0-9]*(?:-[a-z0-9]+)*';
 
@@ -56,7 +58,7 @@ const NEUTRAL_VALUES = Object.freeze([
 /** @type {import('stylelint').Config} */
 const config = {
   extends: ['stylelint-config-standard-scss'],
-  plugins: ['stylelint-declaration-strict-value'],
+  plugins: ['stylelint-declaration-strict-value', layerIndex],
   rules: {
     'selector-class-pattern': [
       BEM_CLASS_PATTERN,
@@ -89,6 +91,12 @@ const config = {
     // system color keyword `background` inside the native `color()` function.
     'declaration-property-value-keyword-no-deprecated': null,
   },
+  overrides: [
+    {
+      files: ['**/{generic,elements,objects,components,utilities}/_index.scss'],
+      rules: { [LAYER_INDEX]: true },
+    },
+  ],
 };
 
 export default config;

@@ -24,7 +24,7 @@ repository). Read that project's `AGENTS.md`, the tokens and example components 
 3. Register the new file in `src/scss/components/_index.scss`: add `@include meta.load-css("<name>");`,
    with the actual component name, at the end of the list **inside the `@layer components` block**, before
    its closing brace. Outside the block, the component leaves its cascade layer and overrides the
-   utilities, and neither Stylelint nor the build reports it. Nothing else is needed: `main.scss` loads
+   utilities: `pnpm lint:styles` reports it, the build does not. Nothing else is needed: `main.scss` loads
    each native cascade layer.
 4. Compose existing components in HTML rather than copying their styles. Use
    [compose-layout](../compose-layout/SKILL.md) for layout objects and
